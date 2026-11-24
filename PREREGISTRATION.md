@@ -80,4 +80,6 @@ JPEG quality {90, 70, 50, 30, 10}; additive Gaussian noise σ ∈ {0.01, 0.02, 0
 
 ## Deviations
 
-None yet.
+- **2026-11-24 (before any model fitting).** PatientPosition is `HFS` in all 592 instances
+  (header audit, Test 1), so it cannot enter H1 and is reported as constant, like pixel spacing.
+  H1 is kVp, log(ExposureInuAs), and ProtocolName.

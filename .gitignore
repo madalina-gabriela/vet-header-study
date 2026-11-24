@@ -11,6 +11,7 @@ results_*/
 
 # Local experiment outputs
 examples/
+outputs/cv/*_smoke/
 
 # Python
 __pycache__/

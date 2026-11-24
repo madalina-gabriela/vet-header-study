@@ -1,0 +1,100 @@
+[
+  {
+    "Field": "Species, standard fields (Patient Species Description / Code Sequence)",
+    "Present, images": "0/592 (0.0%)",
+    "Present, patients": "0/187 (0.0%)",
+    "Inconsistent within patient": "—",
+    "Contradicts folder / implausible": "—"
+  },
+  {
+    "Field": "Species, non-standard field (OtherPatientIDs)",
+    "Present, images": "592/592 (100.0%)",
+    "Present, patients": "187/187 (100.0%)",
+    "Inconsistent within patient": "3/187 (1.6%)",
+    "Contradicts folder / implausible": "images 45/592 (7.6%); patients 18/187 (9.6%)"
+  },
+  {
+    "Field": "Breed, named (PatientBirthName, allow-listed)",
+    "Present, images": "72/592 (12.2%)",
+    "Present, patients": "21/187 (11.2%)",
+    "Inconsistent within patient": "0/187 (0.0%)",
+    "Contradicts folder / implausible": "breed of the other species: images 3/592 (0.5%)"
+  },
+  {
+    "Field": "Breed, mixed / common",
+    "Present, images": "385/592 (65.0%)",
+    "Present, patients": "119/187 (63.6%)",
+    "Inconsistent within patient": "—",
+    "Contradicts folder / implausible": "—"
+  },
+  {
+    "Field": "Breed, empty, placeholder, or non-breed text (removed)",
+    "Present, images": "135/592 (22.8%)",
+    "Present, patients": "47/187 (25.1%)",
+    "Inconsistent within patient": "—",
+    "Contradicts folder / implausible": "—"
+  },
+  {
+    "Field": "Region (BodyPartExamined, free text)",
+    "Present, images": "592/592 (100.0%)",
+    "Present, patients": "187/187 (100.0%)",
+    "Inconsistent within patient": "—",
+    "Contradicts folder / implausible": "unmappable to a region: images 46/592 (7.8%)"
+  },
+  {
+    "Field": "Projection (ViewPosition)",
+    "Present, images": "26/592 (4.4%)",
+    "Present, patients": "12/187 (6.4%)",
+    "Inconsistent within patient": "—",
+    "Contradicts folder / implausible": "holds L/R instead of a projection: 26/26 (100.0%)"
+  },
+  {
+    "Field": "Projection parsed from description text",
+    "Present, images": "482/592 (81.4%)",
+    "Present, patients": "—",
+    "Inconsistent within patient": "—",
+    "Contradicts folder / implausible": "—"
+  },
+  {
+    "Field": "Laterality (ImageLaterality)",
+    "Present, images": "0/592 (0.0%)",
+    "Present, patients": "—",
+    "Inconsistent within patient": "—",
+    "Contradicts folder / implausible": "value 'U' (unknown): 592/592 (100.0%)"
+  },
+  {
+    "Field": "Body weight (PatientWeight)",
+    "Present, images": "565/592 (95.4%)",
+    "Present, patients": "186/187 (99.5%)",
+    "Inconsistent within patient": "15/187 (8.0%)",
+    "Contradicts folder / implausible": "cats > 10 kg: images 11/226 (4.9%)"
+  },
+  {
+    "Field": "Sex (PatientSex)",
+    "Present, images": "446/592 (75.3%)",
+    "Present, patients": "139/187 (74.3%)",
+    "Inconsistent within patient": "4/187 (2.1%)",
+    "Contradicts folder / implausible": "—"
+  },
+  {
+    "Field": "Study date (StudyDate)",
+    "Present, images": "592/592 (100.0%)",
+    "Present, patients": "187/187 (100.0%)",
+    "Inconsistent within patient": "patients with >1 date: 22/187 (11.8%)",
+    "Contradicts folder / implausible": "—"
+  },
+  {
+    "Field": "Acquisition: kVp / ExposureInuAs / ProtocolName",
+    "Present, images": "592/592 (100.0%) / 592/592 (100.0%) / 592/592 (100.0%)",
+    "Present, patients": "—",
+    "Inconsistent within patient": "—",
+    "Contradicts folder / implausible": "—"
+  },
+  {
+    "Field": "Constant across cohort: PatientPosition / pixel spacing",
+    "Present, images": "['HFS'] / ['[0.148, 0.148]']",
+    "Present, patients": "—",
+    "Inconsistent within patient": "—",
+    "Contradicts folder / implausible": "uninformative; not modelled"
+  }
+]
