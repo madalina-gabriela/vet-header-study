@@ -28,13 +28,34 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 TARGET_RISK = 0.05
 
 
-def read(path: str) -> tuple[np.ndarray, np.ndarray, list[str]]:
+def read(path: str, label_map: dict[str, int] | None = None) -> tuple[np.ndarray, np.ndarray, list[str]]:
     z, y, pt = [], [], []
     for r in csv.DictReader(open(path, encoding="utf-8")):
+        if label_map is not None and r["patient"] not in label_map:
+            continue
         z.append(float(r["logit_cat"]) - float(r["logit_dog"]))
-        y.append(int(r["label"]))
+        y.append(label_map[r["patient"]] if label_map is not None else int(r["label"]))
         pt.append(r["patient"])
     return np.array(z), np.array(y), pt
+
+
+def load_label_file(path: Path) -> dict[str, int]:
+    return {r["patient"]: int(r["label_v2"]) for r in csv.DictReader(open(path, encoding="utf-8")) if r["label_v2"] != ""}
+
+
+def patient_probabilities(run_dir: Path, use_temperature: bool = True,
+                          label_map: dict[str, int] | None = None) -> tuple[dict[str, float], dict[str, int], list[float]]:
+    """Out-of-fold patient P(cat) after per-fold temperature scaling fitted on inner validation."""
+    probs, labels, temps = {}, {}, []
+    for f in sorted(glob.glob(str(run_dir / "fold_*" / "oof_images.csv"))):
+        zv, yv, _ = read(f.replace("oof_images", "inner_val_images"), label_map)
+        zh, yh, pth = read(f, label_map)
+        t = fit_temperature(zv, yv) if use_temperature else 1.0
+        temps.append(t)
+        p, y, keys = to_patients(sigmoid(zh / t), yh, pth)
+        probs.update(zip(keys, p))
+        labels.update(zip(keys, y))
+    return probs, labels, temps
 
 
 def sigmoid(x: np.ndarray) -> np.ndarray:
@@ -89,12 +110,13 @@ def cp_upper(k: int, n: int, alpha: float = 0.05) -> float:
     return float("nan") if n == 0 else (1.0 if k >= n else float(beta.ppf(1 - alpha, k + 1, n - k)))
 
 
-def run(run_dir: Path, n_boot: int, seed: int, use_temperature: bool = True) -> dict:
+def run(run_dir: Path, n_boot: int, seed: int, use_temperature: bool = True,
+        label_map: dict[str, int] | None = None) -> dict:
     held_files = sorted(glob.glob(str(run_dir / "fold_*" / "oof_images.csv")))
     P_raw, P_cal, Y, img_raw, img_cal, img_y, accepted, temps, thresholds = [], [], [], [], [], [], [], [], []
     for f in held_files:
-        zv, yv, ptv = read(f.replace("oof_images", "inner_val_images"))
-        zh, yh, pth = read(f)
+        zv, yv, ptv = read(f.replace("oof_images", "inner_val_images"), label_map)
+        zh, yh, pth = read(f, label_map)
         t = fit_temperature(zv, yv) if use_temperature else 1.0
         temps.append(t)
         pv, yvp, _ = to_patients(sigmoid(zv / t), yv, ptv)
@@ -153,13 +175,18 @@ def main() -> None:
     ap.add_argument("--n_boot", type=int, default=5000)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--no_temperature", action="store_true", help="Sensitivity analysis: T = 1 in every fold.")
+    ap.add_argument("--labels_file", type=Path, default=None,
+                    help="Score adjudicated-label runs against this label file (e.g. labels_v2.csv).")
     args = ap.parse_args()
     if args.no_temperature:
         args.out_dir = args.out_dir.with_name(args.out_dir.name + "_no_temperature")
+    label_map = load_label_file(args.labels_file) if args.labels_file else None
+    if label_map is not None:
+        args.out_dir = args.out_dir.with_name(args.out_dir.name + "_" + args.labels_file.stem)
     args.out_dir.mkdir(parents=True, exist_ok=True)
 
-    runs = ("M2_adjudicated", "M0_adjudicated", "M2_folder", "M0_folder")
-    results = {r: run(args.cv_dir / r, args.n_boot, args.seed, not args.no_temperature) for r in runs}
+    runs = ("M2_adjudicated", "M0_adjudicated") if label_map else ("M2_adjudicated", "M0_adjudicated", "M2_folder", "M0_folder")
+    results = {r: run(args.cv_dir / r, args.n_boot, args.seed, not args.no_temperature, label_map) for r in runs}
     json.dump(results, open(args.out_dir / "test4_test5_results.json", "w"), indent=2)
 
     lines = ["# Tests 4 and 5 (patient level, out-of-fold)", "",
