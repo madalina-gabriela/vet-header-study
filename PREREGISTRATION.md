@@ -178,3 +178,29 @@ The audit package had not been sent to the reviewer when this was written.
   flagged patients give the precision of model flagging among header-concordant patients
   (confirmed errors / 14, with an exact interval), combined with the 18 header-discordant
   adjudications to give the overall precision and reviews per confirmed error of each screen.
+
+## Amendment 4 — 2026-11-25 (Test 3 implementation, before any header baseline is fitted)
+
+- **Adjudication process.** The veterinarian reviewed the 18 cases alone, in sheet order
+  (A01–A18), using the images for every case and the clinical record for some cases (which ones
+  was not recorded); duration was not recorded.
+- **Splits.** Each regime reuses its own Test 2 folds: held-out fold, inner-validation patients
+  (from `inner_val_images.csv`), and inner-training patients (the rest of the training fold).
+- **Unit.** Header models are fitted on images (header values vary per image) and aggregated to
+  patients by mean probability, like the pixel model.
+- **Features.** kVp and log(ExposureInuAs) standardized on inner-training images; ProtocolName
+  one-hot over the levels seen in inner training (unseen levels get all zeros). H2: log weight
+  (standardized; missing set to the inner-training mean) + weight-missing indicator; sex as
+  male (M, MC) / female / missing indicators. H3: two indicators, named dog breed and named cat
+  breed (British Shorthair is the only cat breed); "Mixed / common" and blank count as no breed.
+- **Regularization.** L2 logistic regression, C ∈ {0.001, 0.01, 0.1, 1, 10, 100}, chosen by
+  image-level log loss on inner validation, then refitted on inner training with that C.
+- **Combined.** To avoid using pixel predictions from models that saw the patient, the combined
+  model is stacked on inner validation: features are the H3 logit (from the H3 model fitted on
+  inner training) and the pixel logit of the fold's own network (inner-validation images were not
+  used to fit that network); a logistic regression with C = 1 is fitted on inner-validation
+  images and applied to held-out images.
+- **Reporting.** Patient-level ROC-AUC and balanced accuracy (threshold 0.5) with 5000-resample
+  patient bootstrap intervals (seed 42), shared resamples so that the differences pixels − H3 and
+  combined − pixels are paired. Primary: M2, adjudicated labels; M0 and folder labels in the
+  supplement.
