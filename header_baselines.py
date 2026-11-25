@@ -27,7 +27,6 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 CAT_BREEDS = {"British Shorthair"}
 NO_BREED = {"", "Mixed / common (no breed specified)"}
 C_GRID = [0.001, 0.01, 0.1, 1, 10, 100]
-ARMS = ["H1", "H2", "H3", "Pixels", "Combined"]
 
 
 def _float(v) -> float | None:
@@ -69,8 +68,11 @@ class Featurizer:
     def __call__(self, rows: list[dict]) -> np.ndarray:
         out = []
         for r in rows:
-            f = [(r["kvp"] - self.kvp_mu) / self.kvp_sd, (math.log(r["exposure"]) - self.exp_mu) / self.exp_sd]
-            f += [float(r["protocol"] == p) for p in self.protocols]
+            f = []
+            if self.level != "H1b":
+                f += [(r["kvp"] - self.kvp_mu) / self.kvp_sd, (math.log(r["exposure"]) - self.exp_mu) / self.exp_sd]
+            if self.level != "H1a":
+                f += [float(r["protocol"] == p) for p in self.protocols]
             if self.level in ("H2", "H3"):
                 f += [(math.log(r["weight"]) - self.w_mu) / self.w_sd if r["weight"] else 0.0, float(not r["weight"])]
                 f += [float(r["sex"] == "M"), float(r["sex"] == "F"), float(r["sex"] == "")]
@@ -115,7 +117,9 @@ def bal_acc(p: np.ndarray, y: np.ndarray) -> float:
     return float((pred[y == 1].mean() + (~pred[y == 0]).mean()) / 2)
 
 
-def run(run_dir: Path, anon_root: Path, n_boot: int, seed: int) -> dict:
+def run(run_dir: Path, anon_root: Path, n_boot: int, seed: int,
+        header_levels: tuple[str, ...] = ("H1", "H2", "H3")) -> dict:
+    arm_names = list(header_levels) + ["Pixels", "Combined"]
     header_cache: dict[str, dict] = {}
 
     def hdr(rows):
@@ -128,7 +132,7 @@ def run(run_dir: Path, anon_root: Path, n_boot: int, seed: int) -> dict:
     folds = [read_preds(f) for f in all_held]
     inner_val = [read_preds(f.replace("oof_images", "inner_val_images")) for f in all_held]
 
-    scores = {a: {} for a in ARMS}
+    scores = {a: {} for a in arm_names}
     chosen_c = defaultdict(list)
     for k, (held, val) in enumerate(zip(folds, inner_val)):
         val_patients = {r["patient"] for r in val}
@@ -139,10 +143,11 @@ def run(run_dir: Path, anon_root: Path, n_boot: int, seed: int) -> dict:
         yva = np.array([r["label"] for r in val])
         h_tr, h_va, h_ho = hdr(tr), hdr(val), hdr(held)
 
-        for level in ("H1", "H2", "H3"):
+        for level in dict.fromkeys(list(header_levels) + ["H3"]):
             feat, model, c = fit_header(level, h_tr, ytr, h_va, yva)
             chosen_c[level].append(c)
-            scores[level].update(patient_scores(held, model.predict_proba(feat(h_ho))[:, 1]))
+            if level in scores:
+                scores[level].update(patient_scores(held, model.predict_proba(feat(h_ho))[:, 1]))
             if level == "H3":
                 h3_logit_va = model.decision_function(feat(h_va))
                 h3_logit_ho = model.decision_function(feat(h_ho))
@@ -155,24 +160,26 @@ def run(run_dir: Path, anon_root: Path, n_boot: int, seed: int) -> dict:
 
     patients = sorted(scores["Pixels"])
     y = np.array([scores["Pixels"][k][1] for k in patients])
-    P = {a: np.array([scores[a][k][0] for k in patients]) for a in ARMS}
+    P = {a: np.array([scores[a][k][0] for k in patients]) for a in arm_names}
     rng = np.random.default_rng(seed)
     idx = rng.integers(0, len(patients), size=(n_boot, len(patients)))
     boot = {a: {"auc": np.array([auc(P[a][i], y[i]) for i in idx]),
-                "balanced_accuracy": np.array([bal_acc(P[a][i], y[i]) for i in idx])} for a in ARMS}
+                "balanced_accuracy": np.array([bal_acc(P[a][i], y[i]) for i in idx])} for a in arm_names}
 
     def ci(x):
         return [float(np.nanpercentile(x, 2.5)), float(np.nanpercentile(x, 97.5))]
 
     arms = {a: {"auc": auc(P[a], y), "auc_ci": ci(boot[a]["auc"]),
                 "balanced_accuracy": bal_acc(P[a], y), "balanced_accuracy_ci": ci(boot[a]["balanced_accuracy"]),
-                "chosen_C": chosen_c.get(a)} for a in ARMS}
+                "chosen_C": chosen_c.get(a)} for a in arm_names}
     diffs = {}
     for name, a, b in (("Pixels - H3", "Pixels", "H3"), ("Combined - Pixels", "Combined", "Pixels"),
                        ("H3 - H1", "H3", "H1")):
-        diffs[name] = {m: {"difference": arms[a][m] - arms[b][m], "ci": ci(boot[a][m] - boot[b][m])}
-                       for m in ("auc", "balanced_accuracy")}
-    return {"n_patients": len(patients), "n_cats": int(y.sum()), "arms": arms, "differences": diffs}
+        if a in arms and b in arms:
+            diffs[name] = {m: {"difference": arms[a][m] - arms[b][m], "ci": ci(boot[a][m] - boot[b][m])}
+                           for m in ("auc", "balanced_accuracy")}
+    return {"n_patients": len(patients), "n_cats": int(y.sum()), "arms": arms, "differences": diffs,
+            "patients": patients, "labels": y, "patient_probs": P}
 
 
 def main() -> None:
@@ -188,7 +195,7 @@ def main() -> None:
     lines = ["# Test 3: header-only baselines versus pixels (patient level, out-of-fold)", ""]
     for run_name in ("M2_adjudicated", "M0_adjudicated", "M2_folder", "M0_folder"):
         res = run(args.cv_dir / run_name, args.anon_root, args.n_boot, args.seed)
-        results[run_name] = res
+        results[run_name] = {k: v for k, v in res.items() if k not in ("patients", "labels", "patient_probs")}
         lines += [f"## {run_name} ({res['n_patients']} patients, {res['n_cats']} cats)", "",
                   "| Arm | ROC-AUC [95% CI] | Balanced accuracy [95% CI] | C per fold |", "|---|---|---|---|"]
         for a, v in res["arms"].items():
