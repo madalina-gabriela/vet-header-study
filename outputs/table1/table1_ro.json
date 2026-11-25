@@ -1,0 +1,65 @@
+{
+  "Animale, n": [
+    "187",
+    "103",
+    "84"
+  ],
+  "Imagini, n": [
+    "592",
+    "366",
+    "226"
+  ],
+  "Imagini per animal, mediană (interval)": [
+    "3 (1–10)",
+    "3 (1–10)",
+    "3 (1–9)"
+  ],
+  "Animale cu mai mult de o imagine, n (%)": [
+    "177 (94,7)",
+    "99 (96,1)",
+    "78 (92,9)"
+  ],
+  "Vârstă la examinare, ani, mediană (interval), n animale": [
+    "3,0 (0,0–22,7), 136",
+    "3,4 (0,2–22,7), 77",
+    "2,6 (0,0–19,7), 59"
+  ],
+  "Sex, animale: mascul / femelă / necunoscut": [
+    "77 / 62 / 48",
+    "50 / 28 / 25",
+    "27 / 34 / 23"
+  ],
+  "_neutered": [
+    "3",
+    "1",
+    "2"
+  ],
+  "Greutate, kg, mediană (interval), n animale": [
+    "7,0 (1,0–60,0), 186",
+    "10,0 (1,0–60,0), 102",
+    "4,0 (1,0–20,0), 84"
+  ],
+  "Regiune (derivată), animale / imagini": [
+    "membre 101 / 181; coloană (incl. coadă) 77 / 153; trunchi 78 / 148; craniu 44 / 64; nespecificat – / 46",
+    "membre 55 / 110; coloană (incl. coadă) 47 / 110; trunchi 39 / 75; craniu 24 / 35; nespecificat – / 36",
+    "membre 46 / 71; coloană (incl. coadă) 30 / 43; trunchi 39 / 73; craniu 20 / 29; nespecificat – / 10"
+  ],
+  "Proiecție (derivată), imagini: lateral / VD / DV / nespecificat": [
+    "273 / 168 / 41 / 110",
+    "172 / 107 / 22 / 65",
+    "101 / 61 / 19 / 45"
+  ],
+  "Rasă (animale): categorii denumite (animale) / comună / neînregistrată": [
+    "17 (21) / 119 / 47",
+    "14 (18) / 62 / 23",
+    "3 (3) / 57 / 24"
+  ],
+  "_named_breeds": [
+    "{\"Maltese\": 3, \"German Wirehaired Pointer\": 2, \"Siberian Husky\": 2, \"Rottweiler\": 1, \"American Staffordshire Terrier\": 1, \"Giant Schnauzer\": 1, \"Bichon Frise\": 1, \"Fox Terrier\": 1, \"Labrador Retriever\": 1, \"Beagle\": 1, \"Pinscher\": 1, \"Husky cross\": 1, \"Dachshund (smooth)\": 1, \"Polish Greyhound\": 1, \"British Shorthair\": 1, \"Shepherd dog\": 1, \"Poodle\": 1}",
+    "{\"Maltese\": 3, \"German Wirehaired Pointer\": 2, \"Siberian Husky\": 2, \"Rottweiler\": 1, \"American Staffordshire Terrier\": 1, \"Giant Schnauzer\": 1, \"Bichon Frise\": 1, \"Fox Terrier\": 1, \"Labrador Retriever\": 1, \"Beagle\": 1, \"Pinscher\": 1, \"Husky cross\": 1, \"Dachshund (smooth)\": 1, \"Polish Greyhound\": 1}",
+    "{\"British Shorthair\": 1, \"Shepherd dog\": 1, \"Poodle\": 1}"
+  ],
+  "_equipment": [
+    "{\"Intech Digital DR System model Pixium 4343REc | 2880 × 2880 | 16 | 00 | MONOCHROME2\": 592}"
+  ]
+}

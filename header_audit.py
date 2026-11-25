@@ -44,12 +44,13 @@ def _s(ds: pydicom.Dataset, key: str) -> str:
 def load_rows(root: Path) -> List[Dict[str, str]]:
     rows = []
     for path in sorted(root.rglob("im_*")):
-        species_dir, patient, _ = path.relative_to(root).parts
+        species_dir, patient, image = path.relative_to(root).parts
         ds = pydicom.dcmread(str(path), stop_before_pixels=True, force=True)
         desc = _s(ds, "StudyDescription") or _s(ds, "SeriesDescription") or _s(ds, "BodyPartExamined")
         rows.append(
             {
                 "patient": patient,
+                "image": image,
                 "folder_species": FOLDER_SPECIES[species_dir],
                 "std_species": _s(ds, "PatientSpeciesDescription")
                 or ("seq" if getattr(ds, "PatientSpeciesCodeSequence", None) else ""),
