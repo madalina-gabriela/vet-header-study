@@ -204,3 +204,25 @@ The audit package had not been sent to the reviewer when this was written.
   patient bootstrap intervals (seed 42), shared resamples so that the differences pixels − H3 and
   combined − pixels are paired. Primary: M2, adjudicated labels; M0 and folder labels in the
   supplement.
+
+## Amendment 5 — 2026-11-25 (after Test 3 results; before the blind audit is unblinded and before Test 6)
+
+Added after seeing Test 3 (header-only H1 reached patient-level AUC 0.916). The first two
+analyses are therefore **exploratory** and are labelled as such.
+
+- **Pixel AUC conditional on H1.** Held-out patients are split into four strata by the quartiles
+  of their out-of-fold H1 patient probability (quartiles of the pooled out-of-fold scores). In each
+  stratum we report n, number of cats, H1 AUC and pixel AUC with 5000-resample patient-bootstrap
+  intervals (strata with fewer than 5 patients of either species are reported without AUC).
+  Interpretation: pixel AUC that stays high in strata where H1 does not discriminate means the
+  pixels carry information beyond the acquisition parameters.
+- **What H1 carries.** H1 is split into H1a (kVp and log exposure, continuous) and H1b
+  (ProtocolName one-hot), fitted and scored exactly like H1 (Amendment 4). The ProtocolName values
+  are numeric codes; we tabulate each code by species and report whether any code occurs in only
+  one species.
+- Both run for M2 and M0, adjudicated labels primary, folder labels secondary.
+- **Test 6, added intensity perturbations** (pre-specified here, before any Test 6 run):
+  per-image histogram matching to the mean histogram of the fold's training images; gamma
+  γ ∈ {0.5, 0.75, 1.5, 2.0}; contrast scaling about the image mean by factor ∈ {0.5, 0.75, 1.25, 1.5};
+  and one random-intensity condition with γ ~ U(0.5, 2) and contrast ~ U(0.5, 1.5) drawn per image
+  (seed 42). All applied to [0, 1] intensities after the standard windowing, before resizing.
