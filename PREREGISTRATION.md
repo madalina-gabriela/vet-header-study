@@ -226,3 +226,21 @@ analyses are therefore **exploratory** and are labelled as such.
   γ ∈ {0.5, 0.75, 1.5, 2.0}; contrast scaling about the image mean by factor ∈ {0.5, 0.75, 1.25, 1.5};
   and one random-intensity condition with γ ~ U(0.5, 2) and contrast ~ U(0.5, 1.5) drawn per image
   (seed 42). All applied to [0, 1] intensities after the standard windowing, before resizing.
+
+## Amendment 6 — 2026-11-25 (labels v2 and matched-coverage comparison; after the audit was scored, before Test 6 results)
+
+- **Labels v2.** Adjudicated labels (v1) updated with the outcome of the blind audit after
+  re-examination with the clinical record. The three audit disagreements were all resolved in
+  favour of the folder label, so v2 equals v1 for all 185 patients; the 2 indeterminate patients
+  stay excluded. Seven header-concordant patients flagged only by the adjudicated-label models were
+  neither sampled nor reviewed; they keep their folder label and are reported as unverified.
+  Tests 4–5 are re-run against a v2 label file to confirm that the results are unchanged.
+- **Matched-coverage comparison.** Because the 5%-risk thresholds give different coverage for
+  different runs, comparisons are made at the same coverage: for c ∈ {0.70, 0.80, 0.90, 0.95, 1.00},
+  the round(c·n) patients with the highest confidence (temperature-scaled as in Test 4; T = 1 as
+  sensitivity) are accepted and the error rate among them is reported. Comparisons, all on the same
+  185 patients scored against v2 labels, with paired patient-bootstrap intervals (5000 resamples,
+  seed 42): M2 versus M0 (both trained on adjudicated labels); and, for each model, trained on
+  adjudicated versus trained on folder labels.
+- **Test 6 at matched coverage.** For every degradation condition, the same risk at coverage
+  c ∈ {0.80, 0.90} is reported (per-fold temperatures from Test 5), next to the undegraded value.
