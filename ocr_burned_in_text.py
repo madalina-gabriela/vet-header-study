@@ -36,7 +36,7 @@ def tiles(img: np.ndarray, size: int, overlap: int):
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("root", type=Path)
+    ap.add_argument("roots", type=Path, nargs="+", help="Folders searched recursively for .dcm files.")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--tile", type=int, default=960)
     ap.add_argument("--overlap", type=int, default=120)
@@ -44,9 +44,10 @@ def main() -> None:
     args = ap.parse_args()
 
     ocr = RapidOCR()
-    files = sorted(args.root.rglob("*.dcm"))
+    files = sorted(f for root in args.roots for f in root.rglob("*.dcm"))
     rows = []
     for i, f in enumerate(files, 1):
+        name = f"{f.parent.name}/{f.name}"
         img = to_uint8(pydicom.dcmread(str(f)))
         for variant, im in (("as_is", img), ("inverted", 255 - img)):
             for x, y, t in tiles(im, args.tile, args.overlap):
@@ -55,10 +56,10 @@ def main() -> None:
                     if float(score) >= args.min_score:
                         bx = [int(p[0]) + x for p in box]
                         by = [int(p[1]) + y for p in box]
-                        rows.append({"file": str(f.relative_to(args.root)), "variant": variant, "text": text,
+                        rows.append({"file": name, "variant": variant, "text": text,
                                      "score": round(float(score), 3), "x0": min(bx), "y0": min(by),
                                      "x1": max(bx), "y1": max(by)})
-        print(f"{i}/{len(files)} {f.name}: {sum(r['file'] == str(f.relative_to(args.root)) for r in rows)} detections", flush=True)
+        print(f"{i}/{len(files)} {name}: {sum(r['file'] == name for r in rows)} detections", flush=True)
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("w", newline="", encoding="utf-8") as fh:

@@ -68,15 +68,19 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=20261125)
     ap.add_argument("--rebuild_from_key", action="store_true",
                     help="Rewrite the case files for the sample already recorded in the key (no new draw).")
+    ap.add_argument("--add_flagged", action="store_true",
+                    help="Amendment 3: add header-concordant patients flagged by a folder-trained run, "
+                         "interleave with the existing random sample and renumber (random sample not redrawn).")
+    ap.add_argument("--merge_seed", type=int, default=2026112503)
     args = ap.parse_args()
 
     if "private" not in args.out_dir.resolve().parts:
         raise SystemExit("Refusing to write outside a 'private' folder.")
     key_path = args.out_dir.parent / "blind_audit_KEY_do_not_share.csv"
-    if args.rebuild_from_key:
+    backup_path = args.out_dir.parent / "blind_audit_KEY_random36_backup.csv"
+    if args.rebuild_from_key or args.add_flagged:
         if not key_path.exists():
             raise SystemExit(f"No key at {key_path}.")
-        shutil.rmtree(args.out_dir, ignore_errors=True)
     elif args.out_dir.exists() and any(args.out_dir.iterdir()):
         raise SystemExit(f"{args.out_dir} is not empty; the sample is drawn once.")
 
@@ -85,16 +89,41 @@ def main() -> None:
     for f in mapping["files"]:
         files_by_patient[str(Path(f["anon_path"]).parent)].append(f["anon_path"])
 
+    def header_species(patient: str) -> set[str]:
+        return {str(getattr(pydicom.dcmread(str(args.anon_root / p), stop_before_pixels=True, force=True),
+                            "OtherPatientIDs", "")).strip() for p in files_by_patient[patient]}
+
     pool = defaultdict(list)
     if args.rebuild_from_key:
-        sample = [(r["patient"], r["folder_species"]) for r in csv.DictReader(key_path.open(encoding="utf-8"))]
+        sample = list(csv.DictReader(key_path.open(encoding="utf-8")))
+    elif args.add_flagged:
+        old_rows = list(csv.DictReader(key_path.open(encoding="utf-8")))
+        if "in_flagged_set" in old_rows[0]:
+            raise SystemExit("Key already contains the flagged set.")
+        if not backup_path.exists():
+            shutil.copy2(key_path, backup_path)
+        flagged = set()
+        for m in ("M2", "M0"):
+            probs, labels = load_patient_probs(args.cv_dir / f"{m}_folder")
+            for patient, p in probs.items():
+                if (p >= 0.5) != bool(labels[patient]) and \
+                        header_species(patient) == {FOLDER_SPECIES[patient.split("/")[0]]}:
+                    flagged.add(patient)
+        in_random = {r["patient"] for r in old_rows}
+        merged = [{"patient": r["patient"], "folder_species": r["folder_species"], "in_random_sample": "yes",
+                   "in_flagged_set": "yes" if r["patient"] in flagged else "no", "previous_case_id": r["case_id"]}
+                  for r in old_rows]
+        merged += [{"patient": p, "folder_species": FOLDER_SPECIES[p.split("/")[0]], "in_random_sample": "no",
+                    "in_flagged_set": "yes", "previous_case_id": ""} for p in sorted(flagged - in_random)]
+        order = np.random.default_rng(args.merge_seed).permutation(len(merged))
+        sample = [merged[i] for i in order]
+        print(f"flagged: {len(flagged)}; already in random sample: {len(flagged & in_random)}; "
+              f"added: {len(flagged - in_random)}; total cases: {len(sample)}")
     else:
         preds = {m: load_patient_probs(args.cv_dir / f"{m}_adjudicated")[0] for m in ("M2", "M0")}
         for patient in sorted(preds["M2"]):
             species = FOLDER_SPECIES[patient.split("/")[0]]
-            header = {str(getattr(pydicom.dcmread(str(args.anon_root / p), stop_before_pixels=True, force=True),
-                                  "OtherPatientIDs", "")).strip() for p in files_by_patient[patient]}
-            if header != {species}:
+            if header_species(patient) != {species}:
                 continue
             is_cat = species == "Cat"
             if all((preds[m][patient] >= 0.5) == is_cat for m in preds):
@@ -104,13 +133,16 @@ def main() -> None:
         sample = []
         for species in ("Cat", "Dog"):
             chosen = rng.choice(pool[species], size=args.per_species, replace=False)
-            sample += [(str(p), species) for p in chosen]
+            sample += [{"patient": str(p), "folder_species": species} for p in chosen]
         order = rng.permutation(len(sample))
         sample = [sample[i] for i in order]
 
+    shutil.rmtree(args.out_dir, ignore_errors=True)
     cases_dir = args.out_dir / "cases"
     key_rows, sheet_rows, leaks = [], [], []
-    for i, (patient, species) in enumerate(sample, 1):
+    for i, entry in enumerate(sample, 1):
+        patient, species = entry["patient"], entry["folder_species"]
+        extra = {k: v for k, v in entry.items() if k not in ("case_id", "patient", "folder_species", "n_images")}
         case_id = f"B{i:02d}"
         (cases_dir / case_id).mkdir(parents=True)
         study_uid = generate_uid()
@@ -122,7 +154,7 @@ def main() -> None:
                     leaks.append(f"{case_id}: {elem.keyword} = {elem.value!r}")
             ds.save_as(str(cases_dir / case_id / f"{case_id}_{j:02d}.dcm"))
         n_images = len(files_by_patient[patient])
-        key_rows.append({"case_id": case_id, "patient": patient, "folder_species": species, "n_images": n_images})
+        key_rows.append({"case_id": case_id, "patient": patient, "folder_species": species, "n_images": n_images, **extra})
         sheet_rows.append({"case_id": case_id, "n_images": n_images, "reviewer_species": "", "confidence": "", "notes": ""})
 
     with (args.out_dir / "audit_sheet.csv").open("w", newline="", encoding="utf-8") as fh:
@@ -144,6 +176,7 @@ def main() -> None:
             w = csv.DictWriter(fh, fieldnames=list(key_rows[0]))
             w.writeheader()
             w.writerows(key_rows)
+    if pool:
         print(f"pool: {len(pool['Cat'])} cat, {len(pool['Dog'])} dog patients; sampled {len(sample)}")
     print(f"images written: {sum(r['n_images'] for r in key_rows)}; key -> {key_path}")
     print("species words left in headers:", leaks or "none")
