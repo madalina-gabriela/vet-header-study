@@ -1,0 +1,57 @@
+{
+  "random_sample": {
+    "n": 36,
+    "per_species": {
+      "Cat": 18,
+      "Dog": 18
+    },
+    "agree_image_only": 34,
+    "cannot_decide": 1,
+    "disagree_image_only": 1,
+    "confirmed_label_errors": 0,
+    "image_only_misreads": 1,
+    "per_species_decided": {
+      "Cat": 18,
+      "Dog": 17
+    },
+    "stratified_upper_bound_all_sampled": {
+      "errors": 11,
+      "pool": 153,
+      "fraction": 0.0718954248366013,
+      "n_per_stratum": {
+        "Cat": 18,
+        "Dog": 18
+      }
+    },
+    "stratified_upper_bound_cannot_decide_excluded": {
+      "errors": 12,
+      "pool": 153,
+      "fraction": 0.0784313725490196,
+      "n_per_stratum": {
+        "Cat": 18,
+        "Dog": 17
+      }
+    }
+  },
+  "flagged_set": {
+    "n": 14,
+    "per_species": {
+      "Cat": 3,
+      "Dog": 11
+    },
+    "agree_image_only": 12,
+    "cannot_decide": 0,
+    "disagree_image_only": 2,
+    "confirmed_label_errors": 0,
+    "image_only_misreads": 2,
+    "per_species_decided": {
+      "Cat": 3,
+      "Dog": 11
+    },
+    "precision_upper_one_sided_95": 0.19263617565013527
+  },
+  "image_only_reading": {
+    "decided_cases": 48,
+    "misreads": 3
+  }
+}
