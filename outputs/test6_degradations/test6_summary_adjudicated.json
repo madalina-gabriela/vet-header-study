@@ -1,0 +1,936 @@
+{
+  "labels": "adjudicated",
+  "baseline_max_abs_logit_diff_vs_oof": 1.7952880861926701e-06,
+  "conditions": [
+    {
+      "model": "M2",
+      "condition": "none",
+      "level": "",
+      "patient_accuracy": 0.9567567567567568,
+      "delta_accuracy": 0.0,
+      "delta_ci": [
+        0.0,
+        0.0
+      ],
+      "patient_auc": 0.9814285714285714,
+      "balanced_accuracy": 0.9574404761904762,
+      "patients_flipped": 0,
+      "n_patients": 185
+    },
+    {
+      "model": "M2",
+      "condition": "jpeg",
+      "level": 90,
+      "patient_accuracy": 0.9567567567567568,
+      "delta_accuracy": 0.0,
+      "delta_ci": [
+        0.0,
+        0.0
+      ],
+      "patient_auc": 0.9811904761904762,
+      "balanced_accuracy": 0.9574404761904762,
+      "patients_flipped": 0,
+      "n_patients": 185
+    },
+    {
+      "model": "M2",
+      "condition": "jpeg",
+      "level": 70,
+      "patient_accuracy": 0.9567567567567568,
+      "delta_accuracy": 0.0,
+      "delta_ci": [
+        0.0,
+        0.0
+      ],
+      "patient_auc": 0.9813095238095239,
+      "balanced_accuracy": 0.9574404761904762,
+      "patients_flipped": 0,
+      "n_patients": 185
+    },
+    {
+      "model": "M2",
+      "condition": "jpeg",
+      "level": 50,
+      "patient_accuracy": 0.9567567567567568,
+      "delta_accuracy": 0.0,
+      "delta_ci": [
+        0.0,
+        0.0
+      ],
+      "patient_auc": 0.9814285714285714,
+      "balanced_accuracy": 0.9574404761904762,
+      "patients_flipped": 0,
+      "n_patients": 185
+    },
+    {
+      "model": "M2",
+      "condition": "jpeg",
+      "level": 30,
+      "patient_accuracy": 0.9513513513513514,
+      "delta_accuracy": -0.00540540540540535,
+      "delta_ci": [
+        -0.016216216216216273,
+        0.0
+      ],
+      "patient_auc": 0.9813095238095239,
+      "balanced_accuracy": 0.9526785714285715,
+      "patients_flipped": 1,
+      "n_patients": 185
+    },
+    {
+      "model": "M2",
+      "condition": "jpeg",
+      "level": 10,
+      "patient_accuracy": 0.9459459459459459,
+      "delta_accuracy": -0.010810810810810811,
+      "delta_ci": [
+        -0.032432432432432434,
+        0.010810810810810811
+      ],
+      "patient_auc": 0.9791666666666666,
+      "balanced_accuracy": 0.9464285714285714,
+      "patients_flipped": 4,
+      "n_patients": 185
+    },
+    {
+      "model": "M2",
+      "condition": "noise",
+      "level": 0.01,
+      "patient_accuracy": 0.9513513513513514,
+      "delta_accuracy": -0.00540540540540535,
+      "delta_ci": [
+        -0.016216216216216273,
+        0.0
+      ],
+      "patient_auc": 0.9808333333333333,
+      "balanced_accuracy": 0.9526785714285715,
+      "patients_flipped": 1,
+      "n_patients": 185
+    },
+    {
+      "model": "M2",
+      "condition": "noise",
+      "level": 0.02,
+      "patient_accuracy": 0.9513513513513514,
+      "delta_accuracy": -0.00540540540540535,
+      "delta_ci": [
+        -0.027027027027026973,
+        0.010810810810810811
+      ],
+      "patient_auc": 0.9801190476190477,
+      "balanced_accuracy": 0.9541666666666666,
+      "patients_flipped": 3,
+      "n_patients": 185
+    },
+    {
+      "model": "M2",
+      "condition": "noise",
+      "level": 0.05,
+      "patient_accuracy": 0.9513513513513514,
+      "delta_accuracy": -0.00540540540540535,
+      "delta_ci": [
+        -0.027027027027026973,
+        0.010810810810810811
+      ],
+      "patient_auc": 0.9796428571428571,
+      "balanced_accuracy": 0.9541666666666666,
+      "patients_flipped": 3,
+      "n_patients": 185
+    },
+    {
+      "model": "M2",
+      "condition": "noise",
+      "level": 0.1,
+      "patient_accuracy": 0.9513513513513514,
+      "delta_accuracy": -0.00540540540540535,
+      "delta_ci": [
+        -0.032432432432432434,
+        0.016216216216216273
+      ],
+      "patient_auc": 0.9804761904761905,
+      "balanced_accuracy": 0.9541666666666666,
+      "patients_flipped": 5,
+      "n_patients": 185
+    },
+    {
+      "model": "M2",
+      "condition": "downscale",
+      "level": 2,
+      "patient_accuracy": 0.9567567567567568,
+      "delta_accuracy": 0.0,
+      "delta_ci": [
+        0.0,
+        0.0
+      ],
+      "patient_auc": 0.981547619047619,
+      "balanced_accuracy": 0.9574404761904762,
+      "patients_flipped": 0,
+      "n_patients": 185
+    },
+    {
+      "model": "M2",
+      "condition": "downscale",
+      "level": 4,
+      "patient_accuracy": 0.9567567567567568,
+      "delta_accuracy": 0.0,
+      "delta_ci": [
+        0.0,
+        0.0
+      ],
+      "patient_auc": 0.9809523809523809,
+      "balanced_accuracy": 0.9574404761904762,
+      "patients_flipped": 0,
+      "n_patients": 185
+    },
+    {
+      "model": "M2",
+      "condition": "downscale",
+      "level": 8,
+      "patient_accuracy": 0.9513513513513514,
+      "delta_accuracy": -0.00540540540540535,
+      "delta_ci": [
+        -0.021621621621621623,
+        0.010810810810810811
+      ],
+      "patient_auc": 0.9803571428571428,
+      "balanced_accuracy": 0.9526785714285715,
+      "patients_flipped": 3,
+      "n_patients": 185
+    },
+    {
+      "model": "M2",
+      "condition": "crop_bottom",
+      "level": 5,
+      "patient_accuracy": 0.9459459459459459,
+      "delta_accuracy": -0.010810810810810811,
+      "delta_ci": [
+        -0.027027027027027084,
+        0.0
+      ],
+      "patient_auc": 0.9820238095238095,
+      "balanced_accuracy": 0.9464285714285714,
+      "patients_flipped": 2,
+      "n_patients": 185
+    },
+    {
+      "model": "M2",
+      "condition": "crop_bottom",
+      "level": 10,
+      "patient_accuracy": 0.9513513513513514,
+      "delta_accuracy": -0.00540540540540535,
+      "delta_ci": [
+        -0.032432432432432434,
+        0.016216216216216273
+      ],
+      "patient_auc": 0.9726190476190476,
+      "balanced_accuracy": 0.9482142857142857,
+      "patients_flipped": 5,
+      "n_patients": 185
+    },
+    {
+      "model": "M2",
+      "condition": "crop_bottom",
+      "level": 20,
+      "patient_accuracy": 0.9081081081081082,
+      "delta_accuracy": -0.048648648648648596,
+      "delta_ci": [
+        -0.09189189189189195,
+        -0.005405405405405461
+      ],
+      "patient_auc": 0.9725,
+      "balanced_accuracy": 0.8952380952380953,
+      "patients_flipped": 17,
+      "n_patients": 185
+    },
+    {
+      "model": "M2",
+      "condition": "bit_depth",
+      "level": 8,
+      "patient_accuracy": 0.9567567567567568,
+      "delta_accuracy": 0.0,
+      "delta_ci": [
+        0.0,
+        0.0
+      ],
+      "patient_auc": 0.9814285714285714,
+      "balanced_accuracy": 0.9574404761904762,
+      "patients_flipped": 0,
+      "n_patients": 185
+    },
+    {
+      "model": "M2",
+      "condition": "bit_depth",
+      "level": 6,
+      "patient_accuracy": 0.9567567567567568,
+      "delta_accuracy": 0.0,
+      "delta_ci": [
+        0.0,
+        0.0
+      ],
+      "patient_auc": 0.9810714285714286,
+      "balanced_accuracy": 0.9574404761904762,
+      "patients_flipped": 0,
+      "n_patients": 185
+    },
+    {
+      "model": "M2",
+      "condition": "bit_depth",
+      "level": 4,
+      "patient_accuracy": 0.9513513513513514,
+      "delta_accuracy": -0.00540540540540535,
+      "delta_ci": [
+        -0.027027027027026973,
+        0.010810810810810811
+      ],
+      "patient_auc": 0.9817857142857143,
+      "balanced_accuracy": 0.9526785714285715,
+      "patients_flipped": 3,
+      "n_patients": 185
+    },
+    {
+      "model": "M2",
+      "condition": "invert",
+      "level": "",
+      "patient_accuracy": 0.7945945945945946,
+      "delta_accuracy": -0.16216216216216217,
+      "delta_ci": [
+        -0.2216216216216217,
+        -0.10270270270270276
+      ],
+      "patient_auc": 0.9358333333333333,
+      "balanced_accuracy": 0.7639880952380953,
+      "patients_flipped": 38,
+      "n_patients": 185
+    },
+    {
+      "model": "M2",
+      "condition": "voi_fallback",
+      "level": "",
+      "patient_accuracy": 0.9513513513513514,
+      "delta_accuracy": -0.00540540540540535,
+      "delta_ci": [
+        -0.016216216216216273,
+        0.0
+      ],
+      "patient_auc": 0.9802380952380952,
+      "balanced_accuracy": 0.9526785714285715,
+      "patients_flipped": 1,
+      "n_patients": 185
+    },
+    {
+      "model": "M2",
+      "condition": "hist_match",
+      "level": "",
+      "patient_accuracy": 0.9243243243243243,
+      "delta_accuracy": -0.032432432432432434,
+      "delta_ci": [
+        -0.07027027027027033,
+        0.0
+      ],
+      "patient_auc": 0.9480952380952381,
+      "balanced_accuracy": 0.9154761904761904,
+      "patients_flipped": 12,
+      "n_patients": 185
+    },
+    {
+      "model": "M2",
+      "condition": "gamma",
+      "level": 0.5,
+      "patient_accuracy": 0.9351351351351351,
+      "delta_accuracy": -0.021621621621621623,
+      "delta_ci": [
+        -0.05405405405405406,
+        0.010810810810810811
+      ],
+      "patient_auc": 0.9772619047619048,
+      "balanced_accuracy": 0.9279761904761905,
+      "patients_flipped": 10,
+      "n_patients": 185
+    },
+    {
+      "model": "M2",
+      "condition": "gamma",
+      "level": 0.75,
+      "patient_accuracy": 0.9621621621621622,
+      "delta_accuracy": 0.005405405405405461,
+      "delta_ci": [
+        0.0,
+        0.016216216216216273
+      ],
+      "patient_auc": 0.9835714285714285,
+      "balanced_accuracy": 0.962202380952381,
+      "patients_flipped": 1,
+      "n_patients": 185
+    },
+    {
+      "model": "M2",
+      "condition": "gamma",
+      "level": 1.5,
+      "patient_accuracy": 0.9351351351351351,
+      "delta_accuracy": -0.021621621621621623,
+      "delta_ci": [
+        -0.04864864864864871,
+        0.00013513513513316728
+      ],
+      "patient_auc": 0.9795238095238096,
+      "balanced_accuracy": 0.9398809523809524,
+      "patients_flipped": 6,
+      "n_patients": 185
+    },
+    {
+      "model": "M2",
+      "condition": "gamma",
+      "level": 2.0,
+      "patient_accuracy": 0.9351351351351351,
+      "delta_accuracy": -0.021621621621621623,
+      "delta_ci": [
+        -0.05405405405405406,
+        0.005405405405405461
+      ],
+      "patient_auc": 0.9847619047619047,
+      "balanced_accuracy": 0.9413690476190477,
+      "patients_flipped": 8,
+      "n_patients": 185
+    },
+    {
+      "model": "M2",
+      "condition": "contrast",
+      "level": 0.5,
+      "patient_accuracy": 0.9405405405405406,
+      "delta_accuracy": -0.01621621621621616,
+      "delta_ci": [
+        -0.04864864864864871,
+        0.01621621621621616
+      ],
+      "patient_auc": 0.9754761904761905,
+      "balanced_accuracy": 0.9401785714285714,
+      "patients_flipped": 9,
+      "n_patients": 185
+    },
+    {
+      "model": "M2",
+      "condition": "contrast",
+      "level": 0.75,
+      "patient_accuracy": 0.9351351351351351,
+      "delta_accuracy": -0.021621621621621623,
+      "delta_ci": [
+        -0.04864864864864871,
+        0.0
+      ],
+      "patient_auc": 0.9796428571428571,
+      "balanced_accuracy": 0.9339285714285714,
+      "patients_flipped": 6,
+      "n_patients": 185
+    },
+    {
+      "model": "M2",
+      "condition": "contrast",
+      "level": 1.25,
+      "patient_accuracy": 0.9459459459459459,
+      "delta_accuracy": -0.010810810810810811,
+      "delta_ci": [
+        -0.032432432432432434,
+        0.010810810810810811
+      ],
+      "patient_auc": 0.979047619047619,
+      "balanced_accuracy": 0.9449404761904762,
+      "patients_flipped": 4,
+      "n_patients": 185
+    },
+    {
+      "model": "M2",
+      "condition": "contrast",
+      "level": 1.5,
+      "patient_accuracy": 0.9243243243243243,
+      "delta_accuracy": -0.032432432432432434,
+      "delta_ci": [
+        -0.06486486486486487,
+        0.0
+      ],
+      "patient_auc": 0.9758333333333333,
+      "balanced_accuracy": 0.9169642857142857,
+      "patients_flipped": 10,
+      "n_patients": 185
+    },
+    {
+      "model": "M2",
+      "condition": "random_intensity",
+      "level": "",
+      "patient_accuracy": 0.918918918918919,
+      "delta_accuracy": -0.037837837837837784,
+      "delta_ci": [
+        -0.06486486486486487,
+        -0.01621621621621616
+      ],
+      "patient_auc": 0.9719047619047619,
+      "balanced_accuracy": 0.9166666666666667,
+      "patients_flipped": 7,
+      "n_patients": 185
+    },
+    {
+      "model": "M0",
+      "condition": "none",
+      "level": "",
+      "patient_accuracy": 0.9351351351351351,
+      "delta_accuracy": 0.0,
+      "delta_ci": [
+        0.0,
+        0.0
+      ],
+      "patient_auc": 0.9801190476190477,
+      "balanced_accuracy": 0.9339285714285714,
+      "patients_flipped": 0,
+      "n_patients": 185
+    },
+    {
+      "model": "M0",
+      "condition": "jpeg",
+      "level": 90,
+      "patient_accuracy": 0.9297297297297298,
+      "delta_accuracy": -0.00540540540540535,
+      "delta_ci": [
+        -0.016216216216216273,
+        0.0
+      ],
+      "patient_auc": 0.9798809523809524,
+      "balanced_accuracy": 0.9291666666666667,
+      "patients_flipped": 1,
+      "n_patients": 185
+    },
+    {
+      "model": "M0",
+      "condition": "jpeg",
+      "level": 70,
+      "patient_accuracy": 0.9351351351351351,
+      "delta_accuracy": 0.0,
+      "delta_ci": [
+        0.0,
+        0.0
+      ],
+      "patient_auc": 0.9802380952380952,
+      "balanced_accuracy": 0.9339285714285714,
+      "patients_flipped": 0,
+      "n_patients": 185
+    },
+    {
+      "model": "M0",
+      "condition": "jpeg",
+      "level": 50,
+      "patient_accuracy": 0.9351351351351351,
+      "delta_accuracy": 0.0,
+      "delta_ci": [
+        0.0,
+        0.0
+      ],
+      "patient_auc": 0.9798809523809524,
+      "balanced_accuracy": 0.9339285714285714,
+      "patients_flipped": 0,
+      "n_patients": 185
+    },
+    {
+      "model": "M0",
+      "condition": "jpeg",
+      "level": 30,
+      "patient_accuracy": 0.9351351351351351,
+      "delta_accuracy": 0.0,
+      "delta_ci": [
+        0.0,
+        0.0
+      ],
+      "patient_auc": 0.9796428571428571,
+      "balanced_accuracy": 0.9339285714285714,
+      "patients_flipped": 0,
+      "n_patients": 185
+    },
+    {
+      "model": "M0",
+      "condition": "jpeg",
+      "level": 10,
+      "patient_accuracy": 0.9351351351351351,
+      "delta_accuracy": 0.0,
+      "delta_ci": [
+        0.0,
+        0.0
+      ],
+      "patient_auc": 0.9792857142857143,
+      "balanced_accuracy": 0.9339285714285714,
+      "patients_flipped": 0,
+      "n_patients": 185
+    },
+    {
+      "model": "M0",
+      "condition": "noise",
+      "level": 0.01,
+      "patient_accuracy": 0.9297297297297298,
+      "delta_accuracy": -0.00540540540540535,
+      "delta_ci": [
+        -0.016216216216216273,
+        0.0
+      ],
+      "patient_auc": 0.9792857142857143,
+      "balanced_accuracy": 0.9291666666666667,
+      "patients_flipped": 1,
+      "n_patients": 185
+    },
+    {
+      "model": "M0",
+      "condition": "noise",
+      "level": 0.02,
+      "patient_accuracy": 0.9297297297297298,
+      "delta_accuracy": -0.00540540540540535,
+      "delta_ci": [
+        -0.016216216216216273,
+        0.0
+      ],
+      "patient_auc": 0.9785714285714285,
+      "balanced_accuracy": 0.9291666666666667,
+      "patients_flipped": 1,
+      "n_patients": 185
+    },
+    {
+      "model": "M0",
+      "condition": "noise",
+      "level": 0.05,
+      "patient_accuracy": 0.9351351351351351,
+      "delta_accuracy": 0.0,
+      "delta_ci": [
+        -0.01621621621621616,
+        0.01621621621621616
+      ],
+      "patient_auc": 0.9785714285714285,
+      "balanced_accuracy": 0.9354166666666667,
+      "patients_flipped": 2,
+      "n_patients": 185
+    },
+    {
+      "model": "M0",
+      "condition": "noise",
+      "level": 0.1,
+      "patient_accuracy": 0.918918918918919,
+      "delta_accuracy": -0.01621621621621616,
+      "delta_ci": [
+        -0.037837837837837784,
+        0.0
+      ],
+      "patient_auc": 0.979047619047619,
+      "balanced_accuracy": 0.9196428571428572,
+      "patients_flipped": 3,
+      "n_patients": 185
+    },
+    {
+      "model": "M0",
+      "condition": "downscale",
+      "level": 2,
+      "patient_accuracy": 0.9351351351351351,
+      "delta_accuracy": 0.0,
+      "delta_ci": [
+        0.0,
+        0.0
+      ],
+      "patient_auc": 0.98,
+      "balanced_accuracy": 0.9339285714285714,
+      "patients_flipped": 0,
+      "n_patients": 185
+    },
+    {
+      "model": "M0",
+      "condition": "downscale",
+      "level": 4,
+      "patient_accuracy": 0.9351351351351351,
+      "delta_accuracy": 0.0,
+      "delta_ci": [
+        0.0,
+        0.0
+      ],
+      "patient_auc": 0.9797619047619047,
+      "balanced_accuracy": 0.9339285714285714,
+      "patients_flipped": 0,
+      "n_patients": 185
+    },
+    {
+      "model": "M0",
+      "condition": "downscale",
+      "level": 8,
+      "patient_accuracy": 0.9351351351351351,
+      "delta_accuracy": 0.0,
+      "delta_ci": [
+        0.0,
+        0.0
+      ],
+      "patient_auc": 0.9804761904761905,
+      "balanced_accuracy": 0.9339285714285714,
+      "patients_flipped": 0,
+      "n_patients": 185
+    },
+    {
+      "model": "M0",
+      "condition": "crop_bottom",
+      "level": 5,
+      "patient_accuracy": 0.9459459459459459,
+      "delta_accuracy": 0.010810810810810811,
+      "delta_ci": [
+        -0.010810810810810811,
+        0.032432432432432434
+      ],
+      "patient_auc": 0.9804761904761905,
+      "balanced_accuracy": 0.9419642857142857,
+      "patients_flipped": 4,
+      "n_patients": 185
+    },
+    {
+      "model": "M0",
+      "condition": "crop_bottom",
+      "level": 10,
+      "patient_accuracy": 0.9459459459459459,
+      "delta_accuracy": 0.010810810810810811,
+      "delta_ci": [
+        -0.01621621621621616,
+        0.037837837837837784
+      ],
+      "patient_auc": 0.975,
+      "balanced_accuracy": 0.9419642857142857,
+      "patients_flipped": 6,
+      "n_patients": 185
+    },
+    {
+      "model": "M0",
+      "condition": "crop_bottom",
+      "level": 20,
+      "patient_accuracy": 0.9027027027027027,
+      "delta_accuracy": -0.032432432432432434,
+      "delta_ci": [
+        -0.07567567567567568,
+        0.005405405405405461
+      ],
+      "patient_auc": 0.9597619047619048,
+      "balanced_accuracy": 0.8919642857142858,
+      "patients_flipped": 16,
+      "n_patients": 185
+    },
+    {
+      "model": "M0",
+      "condition": "bit_depth",
+      "level": 8,
+      "patient_accuracy": 0.9351351351351351,
+      "delta_accuracy": 0.0,
+      "delta_ci": [
+        0.0,
+        0.0
+      ],
+      "patient_auc": 0.9801190476190477,
+      "balanced_accuracy": 0.9339285714285714,
+      "patients_flipped": 0,
+      "n_patients": 185
+    },
+    {
+      "model": "M0",
+      "condition": "bit_depth",
+      "level": 6,
+      "patient_accuracy": 0.9351351351351351,
+      "delta_accuracy": 0.0,
+      "delta_ci": [
+        0.0,
+        0.0
+      ],
+      "patient_auc": 0.9801190476190477,
+      "balanced_accuracy": 0.9339285714285714,
+      "patients_flipped": 0,
+      "n_patients": 185
+    },
+    {
+      "model": "M0",
+      "condition": "bit_depth",
+      "level": 4,
+      "patient_accuracy": 0.9351351351351351,
+      "delta_accuracy": 0.0,
+      "delta_ci": [
+        0.0,
+        0.0
+      ],
+      "patient_auc": 0.9808333333333333,
+      "balanced_accuracy": 0.9339285714285714,
+      "patients_flipped": 0,
+      "n_patients": 185
+    },
+    {
+      "model": "M0",
+      "condition": "invert",
+      "level": "",
+      "patient_accuracy": 0.6216216216216216,
+      "delta_accuracy": -0.31351351351351353,
+      "delta_ci": [
+        -0.3891891891891892,
+        -0.23783783783783785
+      ],
+      "patient_auc": 0.8658333333333333,
+      "balanced_accuracy": 0.5625,
+      "patients_flipped": 70,
+      "n_patients": 185
+    },
+    {
+      "model": "M0",
+      "condition": "voi_fallback",
+      "level": "",
+      "patient_accuracy": 0.9351351351351351,
+      "delta_accuracy": 0.0,
+      "delta_ci": [
+        -0.021621621621621623,
+        0.021621621621621623
+      ],
+      "patient_auc": 0.9802380952380952,
+      "balanced_accuracy": 0.9339285714285714,
+      "patients_flipped": 4,
+      "n_patients": 185
+    },
+    {
+      "model": "M0",
+      "condition": "hist_match",
+      "level": "",
+      "patient_accuracy": 0.8486486486486486,
+      "delta_accuracy": -0.08648648648648649,
+      "delta_ci": [
+        -0.14054054054054055,
+        -0.032432432432432434
+      ],
+      "patient_auc": 0.9102380952380953,
+      "balanced_accuracy": 0.8279761904761904,
+      "patients_flipped": 26,
+      "n_patients": 185
+    },
+    {
+      "model": "M0",
+      "condition": "gamma",
+      "level": 0.5,
+      "patient_accuracy": 0.9027027027027027,
+      "delta_accuracy": -0.032432432432432434,
+      "delta_ci": [
+        -0.07567567567567568,
+        0.005405405405405461
+      ],
+      "patient_auc": 0.9538095238095238,
+      "balanced_accuracy": 0.8889880952380953,
+      "patients_flipped": 16,
+      "n_patients": 185
+    },
+    {
+      "model": "M0",
+      "condition": "gamma",
+      "level": 0.75,
+      "patient_accuracy": 0.9297297297297298,
+      "delta_accuracy": -0.00540540540540535,
+      "delta_ci": [
+        -0.021621621621621623,
+        0.010810810810810811
+      ],
+      "patient_auc": 0.9725,
+      "balanced_accuracy": 0.9261904761904762,
+      "patients_flipped": 3,
+      "n_patients": 185
+    },
+    {
+      "model": "M0",
+      "condition": "gamma",
+      "level": 1.5,
+      "patient_accuracy": 0.918918918918919,
+      "delta_accuracy": -0.01621621621621616,
+      "delta_ci": [
+        -0.043243243243243246,
+        0.010810810810810811
+      ],
+      "patient_auc": 0.9816666666666667,
+      "balanced_accuracy": 0.9226190476190477,
+      "patients_flipped": 7,
+      "n_patients": 185
+    },
+    {
+      "model": "M0",
+      "condition": "gamma",
+      "level": 2.0,
+      "patient_accuracy": 0.9135135135135135,
+      "delta_accuracy": -0.021621621621621623,
+      "delta_ci": [
+        -0.05405405405405406,
+        0.005405405405405461
+      ],
+      "patient_auc": 0.9817857142857143,
+      "balanced_accuracy": 0.9178571428571428,
+      "patients_flipped": 8,
+      "n_patients": 185
+    },
+    {
+      "model": "M0",
+      "condition": "contrast",
+      "level": 0.5,
+      "patient_accuracy": 0.9351351351351351,
+      "delta_accuracy": 0.0,
+      "delta_ci": [
+        -0.027027027027026973,
+        0.027027027027026973
+      ],
+      "patient_auc": 0.9725,
+      "balanced_accuracy": 0.930952380952381,
+      "patients_flipped": 6,
+      "n_patients": 185
+    },
+    {
+      "model": "M0",
+      "condition": "contrast",
+      "level": 0.75,
+      "patient_accuracy": 0.9405405405405406,
+      "delta_accuracy": 0.005405405405405461,
+      "delta_ci": [
+        -0.010810810810810811,
+        0.021621621621621623
+      ],
+      "patient_auc": 0.9779761904761904,
+      "balanced_accuracy": 0.9386904761904762,
+      "patients_flipped": 3,
+      "n_patients": 185
+    },
+    {
+      "model": "M0",
+      "condition": "contrast",
+      "level": 1.25,
+      "patient_accuracy": 0.918918918918919,
+      "delta_accuracy": -0.01621621621621616,
+      "delta_ci": [
+        -0.037837837837837784,
+        0.0
+      ],
+      "patient_auc": 0.9727380952380953,
+      "balanced_accuracy": 0.9166666666666667,
+      "patients_flipped": 3,
+      "n_patients": 185
+    },
+    {
+      "model": "M0",
+      "condition": "contrast",
+      "level": 1.5,
+      "patient_accuracy": 0.9081081081081082,
+      "delta_accuracy": -0.027027027027026973,
+      "delta_ci": [
+        -0.05405405405405406,
+        -0.005405405405405461
+      ],
+      "patient_auc": 0.9622619047619048,
+      "balanced_accuracy": 0.9056547619047619,
+      "patients_flipped": 5,
+      "n_patients": 185
+    },
+    {
+      "model": "M0",
+      "condition": "random_intensity",
+      "level": "",
+      "patient_accuracy": 0.9243243243243243,
+      "delta_accuracy": -0.010810810810810811,
+      "delta_ci": [
+        -0.037837837837837784,
+        0.01621621621621616
+      ],
+      "patient_auc": 0.971547619047619,
+      "balanced_accuracy": 0.9229166666666666,
+      "patients_flipped": 6,
+      "n_patients": 185
+    }
+  ]
+}
