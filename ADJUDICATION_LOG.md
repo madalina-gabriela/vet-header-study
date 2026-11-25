@@ -9,6 +9,10 @@
   folder species and the header species, and the header was visible in the DICOM viewer, so the
   reviewer was blinded to model outputs but not to the two conflicting labels.
 - **Order:** cases shuffled with a fixed seed; no case order or annotation derived from models.
+- **Equivocal answers:** for two patients the first answers were "indeterminate/dog" and
+  "dog/indeterminate"; asked for a single value, the same veterinarian chose Indeterminate and
+  Dog respectively. No one else made or changed a decision.
+- **Blind audit:** performed by the same veterinarian (PREREGISTRATION.md, Amendments 1–3).
 
 | Outcome | Patients |
 |---|---|

@@ -155,3 +155,26 @@ The audit package had not been sent to the reviewer when this was written.
   counted as errors on all 187 patients.
 - **Wording.** This plan is described as committed to the project repository (commit hashes),
   not as registered.
+
+## Amendment 3 — 2026-11-25 (before the audit package is sent)
+
+- **Adjudication detail.** For two of the 18 patients the veterinarian's first answers were
+  equivocal ("indeterminate/dog", "dog/indeterminate"); when asked for a single value, the same
+  veterinarian chose Indeterminate and Dog respectively. No one else made or changed a decision.
+- **Reviewer.** The blind audit is performed by the same veterinarian who adjudicated the 18
+  header-discordant patients. That reviewer has not seen model outputs.
+- **Added set (flagged, never reviewed).** Patients for whom the patient-level out-of-fold
+  prediction of the folder-trained M2 run **or** the folder-trained M0 run disagrees with the
+  folder label, and whose `OtherPatientIDs` equals the folder species on every image (this
+  excludes the 18 header-discordant patients). This gives 14 patients (M2 11, M0 6, both 3).
+- **Overlap.** One of the 14 is already in the 36-patient random sample. It appears once in the
+  package and is counted in both sets; the overlap is reported.
+- **Package.** The 13 new patients are interleaved with the 36 in a new random order
+  (`numpy.random.default_rng(2026112503)`), and all 49 cases are renumbered B01–B49 with the same
+  de-identification, OCR check and response sheet. The reviewer is not told that the package
+  contains two sets or which cases are flagged. The 36 are not redrawn; the earlier key is kept.
+- **Endpoints.** The 36-patient stratified random sample and its stratified bound (Amendment 2)
+  remain the only basis for recall and residual label noise among unflagged patients. The 14
+  flagged patients give the precision of model flagging among header-concordant patients
+  (confirmed errors / 14, with an exact interval), combined with the 18 header-discordant
+  adjudications to give the overall precision and reviews per confirmed error of each screen.
