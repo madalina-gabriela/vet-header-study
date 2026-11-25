@@ -7,7 +7,8 @@
 | Breed, named (PatientBirthName, allow-listed) | 72/592 (12.2%) | 21/187 (11.2%) | 0/187 (0.0%) | breed of the other species: images 3/592 (0.5%) |
 | Breed, mixed / common | 385/592 (65.0%) | 119/187 (63.6%) | — | — |
 | Breed, empty, placeholder, or non-breed text (removed) | 135/592 (22.8%) | 47/187 (25.1%) | — | — |
-| Region (BodyPartExamined, free text) | 592/592 (100.0%) | 187/187 (100.0%) | — | unmappable to a region: images 46/592 (7.8%) |
+| Body Part Examined (free text) | 592/592 (100.0%) | 187/187 (100.0%) | — | — |
+| Region parsed from description text (limbs / spine / trunk / skull) | 546/592 (92.2%) | 184/187 (98.4%) | — | images: limbs 181, spine 153, trunk 148, skull 64; unmappable 46/592 (7.8%) |
 | Projection (ViewPosition) | 26/592 (4.4%) | 12/187 (6.4%) | — | holds L/R instead of a projection: 26/26 (100.0%) |
 | Projection parsed from description text | 482/592 (81.4%) | — | — | — |
 | Laterality (ImageLaterality) | 0/592 (0.0%) | — | — | value 'U' (unknown): 592/592 (100.0%) |

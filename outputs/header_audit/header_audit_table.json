@@ -35,11 +35,18 @@
     "Contradicts folder / implausible": "—"
   },
   {
-    "Field": "Region (BodyPartExamined, free text)",
+    "Field": "Body Part Examined (free text)",
     "Present, images": "592/592 (100.0%)",
     "Present, patients": "187/187 (100.0%)",
     "Inconsistent within patient": "—",
-    "Contradicts folder / implausible": "unmappable to a region: images 46/592 (7.8%)"
+    "Contradicts folder / implausible": "—"
+  },
+  {
+    "Field": "Region parsed from description text (limbs / spine / trunk / skull)",
+    "Present, images": "546/592 (92.2%)",
+    "Present, patients": "184/187 (98.4%)",
+    "Inconsistent within patient": "—",
+    "Contradicts folder / implausible": "images: limbs 181, spine 153, trunk 148, skull 64; unmappable 46/592 (7.8%)"
   },
   {
     "Field": "Projection (ViewPosition)",

@@ -24,6 +24,16 @@ FOLDER_SPECIES = {"Catei": "Dog", "Pisici": "Cat"}
 CAT_BREEDS = {"British Shorthair"}
 MIXED_LABEL = "Mixed / common (no breed specified)"
 CAT_WEIGHT_IMPLAUSIBLE_KG = 10.0
+# Pelvis is already part of "Extremity / joint" in categorize_region.
+REGION_GROUPS = {
+    "Extremity / joint": "Limbs",
+    "Spine (lumbar/cervical)": "Spine",
+    "Tail": "Spine",
+    "Thorax": "Trunk",
+    "Thorax (special procedure)": "Trunk",
+    "Abdomen": "Trunk",
+    "Skull / dental": "Skull",
+}
 
 
 def _s(ds: pydicom.Dataset, key: str) -> str:
@@ -46,7 +56,7 @@ def load_rows(root: Path) -> List[Dict[str, str]]:
                 "hdr_species": _s(ds, "OtherPatientIDs"),
                 "breed": _s(ds, "PatientBirthName"),
                 "body_part": _s(ds, "BodyPartExamined"),
-                "region": categorize_region(desc) if desc else "",
+                "region": REGION_GROUPS.get(categorize_region(desc), "") if desc else "",
                 "view_position": _s(ds, "ViewPosition"),
                 "projection": parse_projection(desc),
                 "laterality": _s(ds, "ImageLaterality"),
@@ -116,10 +126,15 @@ def audit(rows: List[Dict[str, str]]) -> List[Dict[str, str]]:
         ("Breed, empty, placeholder, or non-breed text (removed)",
          pct(img_count(lambda r: not r["breed"]), n_img),
          pct(pat_any(lambda r: not r["breed"]), n_pat), "—", "—"),
-        ("Region (BodyPartExamined, free text)",
+        ("Body Part Examined (free text)",
          pct(img_count(lambda r: bool(r["body_part"])), n_img),
-         pct(pat_any(lambda r: bool(r["body_part"])), n_pat), "—",
-         f"unmappable to a region: images {pct(img_count(lambda r: r['region'] in ('', 'Other / unspecified')), n_img)}"),
+         pct(pat_any(lambda r: bool(r["body_part"])), n_pat), "—", "—"),
+        ("Region parsed from description text (limbs / spine / trunk / skull)",
+         pct(img_count(lambda r: bool(r["region"])), n_img),
+         pct(pat_any(lambda r: bool(r["region"])), n_pat), "—",
+         "images: " + ", ".join(f"{g.lower()} {img_count(lambda r, g=g: r['region'] == g)}"
+                                for g in ("Limbs", "Spine", "Trunk", "Skull"))
+         + f"; unmappable {pct(img_count(lambda r: not r['region']), n_img)}"),
         ("Projection (ViewPosition)",
          pct(img_count(lambda r: bool(r["view_position"])), n_img),
          pct(pat_any(lambda r: bool(r["view_position"])), n_pat), "—",
