@@ -121,3 +121,37 @@ among patients that neither the header nor the models flag.
 - Disagreements are then re-adjudicated with the clinical record. Labels used in Tests 3–6 stay
   as fixed above; patients confirmed as mislabelled are reported and handled in a sensitivity
   analysis that re-scores the existing out-of-fold predictions with the corrected labels.
+
+## Amendment 2 — 2026-11-25 (clarifications before any audit result)
+
+The audit package had not been sent to the reviewer when this was written.
+
+- **Header species signal.** The only species information in the headers is the non-standard
+  field `OtherPatientIDs` (values: Cat 214, Dog 375, Rodent 3 images); the standard species
+  fields are empty in all 592 instances. A patient is *header-concordant* if this field equals
+  the folder species on every image, and *header-discordant* otherwise (18 patients).
+  Breed, weight and sex are not part of this signal.
+- **How the 18 candidates were chosen.** By the header rule above only, applied to all 187
+  patients, without model outputs. The idea to compare header and folder came from inspecting
+  the earlier study's persistent test-set errors; 4 of the 12 relabelled patients were among them.
+- **Screening metrics (Tests 4–5).** For each screen (header rule; out-of-fold disagreement of a
+  folder-trained model): number flagged, confirmed label errors among flagged (precision),
+  reviews per confirmed error, and recall estimated only from the blind audit. Patients flagged
+  by a model but never adjudicated are reported as unreviewed, so precision is a lower bound.
+  Label-change effects on accuracy are reported as patient counts, not as inferential tests.
+- **Audit endpoint.** The audit applies to the pool of 153 unflagged patients, not the archive.
+  The sample is stratified (18 of 67 cats, 18 of 86 dogs), so the bound is computed for the
+  stratum-weighted pool proportion: exact one-sided 95% bound with finite-population
+  (hypergeometric) probabilities per stratum, maximizing the weighted error count subject to
+  P(observed result) ≥ 0.05. Per-stratum Clopper–Pearson bounds are also reported. With zero
+  discordances the pooled bound is 11/153 = 7.2%.
+- **Audit material.** Response options Dog, Cat, Other, Cannot decide. In the copies sent to the
+  reviewer, patient name and ID are replaced by the case code, all dates, times and birth dates are
+  blanked, all UIDs are regenerated, private tags are removed; no institution, station or device
+  serial number fields are present. OCR at native resolution on all 110 images found only lead
+  side markers (R/L) and a ruler marker, no names, dates or species words.
+- **Indeterminate patients.** The 2 patients adjudicated indeterminate (folder Dog; header Cat
+  for one, Rodent for the other) are excluded from the primary analysis. Sensitivity analysis:
+  counted as errors on all 187 patients.
+- **Wording.** This plan is described as committed to the project repository (commit hashes),
+  not as registered.
