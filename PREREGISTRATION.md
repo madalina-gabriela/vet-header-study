@@ -83,3 +83,41 @@ JPEG quality {90, 70, 50, 30, 10}; additive Gaussian noise σ ∈ {0.01, 0.02, 0
 - **2026-11-24 (before any model fitting).** PatientPosition is `HFS` in all 592 instances
   (header audit, Test 1), so it cannot enter H1 and is reported as constant, like pixel spacing.
   H1 is kVp, log(ExposureInuAs), and ProtocolName.
+
+## Amendment 1 — 2026-11-25 (before Tests 3, 4, 5 and 6)
+
+**State at the time of writing.** Adjudication was completed on 2026-11-24 (ADJUDICATION_LOG.md).
+The four cross-validation runs of Test 2 (M2 and M0, adjudicated and folder labels) have finished,
+and the following were inspected: patient-level accuracy, ROC-AUC and error counts of each run,
+and the training-label × scoring-label matrix (`label_matrix.py`, 185 patients). No header
+baseline, temperature scaling, risk–coverage, calibration or degradation analysis has been run.
+
+**Adjudication.** Performed by one veterinarian who had not seen any model output, using the
+original DICOM images and the clinical record; the reviewer saw both the folder and the header
+species. Result for the 18 discordant patients: header correct 12, folder correct 4, indeterminate 2.
+
+**Labels for Tests 3–6.**
+- **Primary:** adjudicated labels, 185 patients (2 indeterminate excluded), with the out-of-fold
+  predictions of the runs trained on adjudicated labels.
+- **Secondary:** folder labels, 187 patients, with the runs trained on folder labels.
+- Folds differ between the two label regimes because stratification uses the label; each regime
+  is analysed with its own folds. Comparisons across regimes are restricted to the 185 patients.
+
+**Blind label audit (residual label noise).** Purpose: estimate how many labelling errors remain
+among patients that neither the header nor the models flag.
+- Pool: patients of the 185 whose header species matches the folder for every image and whose
+  patient-level out-of-fold prediction agrees with the folder label for both M2 and M0
+  (adjudicated-label runs).
+- Sample: 36 patients, 18 per folder species, drawn with `numpy.random.default_rng(20261125)`;
+  cases renamed B01–B36 in random order.
+- Material: DICOM copies from the de-identified cohort with species-bearing and free-text fields
+  removed (`OtherPatientIDs`, `PatientBirthName`, Patient Species Description / Code Sequence,
+  `PatientWeight`, `PatientSex`, `StudyDescription`, `SeriesDescription`, `ProtocolName`,
+  `BodyPartExamined`). Images only, without the clinical record. The reviewer does not see the
+  folder label, the header, or any model output.
+- Outcome per case: Dog, Cat or Indeterminate. Endpoint: proportion of audited patients whose
+  reviewer species differs from the folder label, with an exact (Clopper–Pearson) 95% interval;
+  if none differ, the one-sided 95% upper bound is reported.
+- Disagreements are then re-adjudicated with the clinical record. Labels used in Tests 3–6 stay
+  as fixed above; patients confirmed as mislabelled are reported and handled in a sensitivity
+  analysis that re-scores the existing out-of-fold predictions with the corrected labels.

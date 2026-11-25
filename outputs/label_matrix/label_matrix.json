@@ -1,0 +1,418 @@
+{
+  "n_patients": 185,
+  "n_label_changes": 12,
+  "n_boot": 5000,
+  "seed": 42,
+  "cells": [
+    {
+      "model": "M2",
+      "trained_on": "adjudicated",
+      "evaluated_on": "adjudicated",
+      "accuracy": 0.9567567567567568,
+      "balanced_accuracy": 0.9574404761904762,
+      "auc": 0.9814285714285714,
+      "errors": 8,
+      "accuracy_ci": [
+        0.9243243243243243,
+        0.9837837837837838
+      ],
+      "balanced_accuracy_ci": [
+        0.9256756756756757,
+        0.9842261904761904
+      ],
+      "auc_ci": [
+        0.9516087259838618,
+        0.9980341110217217
+      ]
+    },
+    {
+      "model": "M2",
+      "trained_on": "adjudicated",
+      "evaluated_on": "folder",
+      "accuracy": 0.8918918918918919,
+      "balanced_accuracy": 0.8899693540782649,
+      "auc": 0.9203206034889203,
+      "errors": 20,
+      "accuracy_ci": [
+        0.8432432432432433,
+        0.9351351351351351
+      ],
+      "balanced_accuracy_ci": [
+        0.842688983488132,
+        0.9338449481805267
+      ],
+      "auc_ci": [
+        0.8727162469886873,
+        0.9612528436384634
+      ]
+    },
+    {
+      "model": "M2",
+      "trained_on": "folder",
+      "evaluated_on": "adjudicated",
+      "accuracy": 0.9351351351351351,
+      "balanced_accuracy": 0.9383928571428571,
+      "auc": 0.9770238095238095,
+      "errors": 12,
+      "accuracy_ci": [
+        0.8972972972972973,
+        0.9675675675675676
+      ],
+      "balanced_accuracy_ci": [
+        0.9028745202585776,
+        0.9708343446601941
+      ],
+      "auc_ci": [
+        0.9470467595531997,
+        0.996
+      ]
+    },
+    {
+      "model": "M2",
+      "trained_on": "folder",
+      "evaluated_on": "folder",
+      "accuracy": 0.8702702702702703,
+      "balanced_accuracy": 0.8701673738802451,
+      "auc": 0.9202027345591702,
+      "errors": 24,
+      "accuracy_ci": [
+        0.8162162162162162,
+        0.918918918918919
+      ],
+      "balanced_accuracy_ci": [
+        0.8185278272078914,
+        0.9164359642047442
+      ],
+      "auc_ci": [
+        0.8722678294878862,
+        0.9600515463917526
+      ]
+    },
+    {
+      "model": "M0",
+      "trained_on": "adjudicated",
+      "evaluated_on": "adjudicated",
+      "accuracy": 0.9351351351351351,
+      "balanced_accuracy": 0.9339285714285714,
+      "auc": 0.9801190476190477,
+      "errors": 12,
+      "accuracy_ci": [
+        0.8972972972972973,
+        0.9675675675675676
+      ],
+      "balanced_accuracy_ci": [
+        0.8951517091269816,
+        0.9680975838611307
+      ],
+      "auc_ci": [
+        0.9598809497062746,
+        0.9946583333333333
+      ]
+    },
+    {
+      "model": "M0",
+      "trained_on": "adjudicated",
+      "evaluated_on": "folder",
+      "accuracy": 0.8702702702702703,
+      "balanced_accuracy": 0.8671617161716172,
+      "auc": 0.9197312588401697,
+      "errors": 24,
+      "accuracy_ci": [
+        0.8216216216216217,
+        0.9135135135135135
+      ],
+      "balanced_accuracy_ci": [
+        0.8155309384575565,
+        0.913692686232909
+      ],
+      "auc_ci": [
+        0.8739962083628632,
+        0.9587800464468902
+      ]
+    },
+    {
+      "model": "M0",
+      "trained_on": "folder",
+      "evaluated_on": "adjudicated",
+      "accuracy": 0.9459459459459459,
+      "balanced_accuracy": 0.9464285714285714,
+      "auc": 0.9632142857142857,
+      "errors": 10,
+      "accuracy_ci": [
+        0.9135135135135135,
+        0.9783783783783784
+      ],
+      "balanced_accuracy_ci": [
+        0.9127272727272727,
+        0.9776568602099093
+      ],
+      "auc_ci": [
+        0.929741880200356,
+        0.9894813213342172
+      ]
+    },
+    {
+      "model": "M0",
+      "trained_on": "folder",
+      "evaluated_on": "folder",
+      "accuracy": 0.8918918918918919,
+      "balanced_accuracy": 0.8899693540782649,
+      "auc": 0.9078264969354078,
+      "errors": 20,
+      "accuracy_ci": [
+        0.8432432432432433,
+        0.9351351351351351
+      ],
+      "balanced_accuracy_ci": [
+        0.8432065217391305,
+        0.9339360119047618
+      ],
+      "auc_ci": [
+        0.8560622694001415,
+        0.9515961359785757
+      ]
+    }
+  ],
+  "contrasts": [
+    {
+      "model": "M2",
+      "contrast": "training effect (scored on adjudicated)",
+      "metric": "accuracy",
+      "difference": 0.021621621621621623,
+      "ci": [
+        -0.010810810810810811,
+        0.05405405405405406
+      ]
+    },
+    {
+      "model": "M2",
+      "contrast": "training effect (scored on adjudicated)",
+      "metric": "balanced_accuracy",
+      "difference": 0.01904761904761909,
+      "ci": [
+        -0.011212121212121121,
+        0.050905106913023655
+      ]
+    },
+    {
+      "model": "M2",
+      "contrast": "training effect (scored on adjudicated)",
+      "metric": "auc",
+      "difference": 0.004404761904761911,
+      "ci": [
+        -0.004623192867851794,
+        0.01484942934901888
+      ]
+    },
+    {
+      "model": "M2",
+      "contrast": "training effect (scored on folder)",
+      "metric": "accuracy",
+      "difference": 0.021621621621621623,
+      "ci": [
+        -0.010810810810810811,
+        0.05405405405405406
+      ]
+    },
+    {
+      "model": "M2",
+      "contrast": "training effect (scored on folder)",
+      "metric": "balanced_accuracy",
+      "difference": 0.01980198019801982,
+      "ci": [
+        -0.010952644955304009,
+        0.05194183827117163
+      ]
+    },
+    {
+      "model": "M2",
+      "contrast": "training effect (scored on folder)",
+      "metric": "auc",
+      "difference": 0.00011786892975007568,
+      "ci": [
+        -0.02332498565644264,
+        0.02400007165034633
+      ]
+    },
+    {
+      "model": "M2",
+      "contrast": "scoring effect (folder-trained)",
+      "metric": "accuracy",
+      "difference": 0.06486486486486487,
+      "ci": [
+        0.032432432432432434,
+        0.10270270270270276
+      ]
+    },
+    {
+      "model": "M2",
+      "contrast": "scoring effect (folder-trained)",
+      "metric": "balanced_accuracy",
+      "difference": 0.06822548326261202,
+      "ci": [
+        0.03363558838202192,
+        0.10785451773721051
+      ]
+    },
+    {
+      "model": "M2",
+      "contrast": "scoring effect (folder-trained)",
+      "metric": "auc",
+      "difference": 0.056821074964639284,
+      "ci": [
+        0.02384509943019578,
+        0.09725918161439435
+      ]
+    },
+    {
+      "model": "M2",
+      "contrast": "scoring effect (adjudicated-trained)",
+      "metric": "accuracy",
+      "difference": 0.06486486486486487,
+      "ci": [
+        0.032432432432432434,
+        0.10270270270270265
+      ]
+    },
+    {
+      "model": "M2",
+      "contrast": "scoring effect (adjudicated-trained)",
+      "metric": "balanced_accuracy",
+      "difference": 0.06747112211221129,
+      "ci": [
+        0.03326456267946543,
+        0.10662851559502347
+      ]
+    },
+    {
+      "model": "M2",
+      "contrast": "scoring effect (adjudicated-trained)",
+      "metric": "auc",
+      "difference": 0.06110796793965112,
+      "ci": [
+        0.0266597921067612,
+        0.10276059076560883
+      ]
+    },
+    {
+      "model": "M0",
+      "contrast": "training effect (scored on adjudicated)",
+      "metric": "accuracy",
+      "difference": -0.010810810810810811,
+      "ci": [
+        -0.043243243243243246,
+        0.021621621621621623
+      ]
+    },
+    {
+      "model": "M0",
+      "contrast": "training effect (scored on adjudicated)",
+      "metric": "balanced_accuracy",
+      "difference": -0.012499999999999956,
+      "ci": [
+        -0.04539592352092345,
+        0.02059591642924974
+      ]
+    },
+    {
+      "model": "M0",
+      "contrast": "training effect (scored on adjudicated)",
+      "metric": "auc",
+      "difference": 0.016904761904761978,
+      "ci": [
+        -0.004792410008048195,
+        0.04112133664587989
+      ]
+    },
+    {
+      "model": "M0",
+      "contrast": "training effect (scored on folder)",
+      "metric": "accuracy",
+      "difference": -0.021621621621621623,
+      "ci": [
+        -0.05405405405405406,
+        0.010810810810810811
+      ]
+    },
+    {
+      "model": "M0",
+      "contrast": "training effect (scored on folder)",
+      "metric": "balanced_accuracy",
+      "difference": -0.02280763790664775,
+      "ci": [
+        -0.05606060606060603,
+        0.009011724960254349
+      ]
+    },
+    {
+      "model": "M0",
+      "contrast": "training effect (scored on folder)",
+      "metric": "auc",
+      "difference": 0.011904761904761862,
+      "ci": [
+        -0.01797114164904861,
+        0.0417062438325325
+      ]
+    },
+    {
+      "model": "M0",
+      "contrast": "scoring effect (folder-trained)",
+      "metric": "accuracy",
+      "difference": 0.05405405405405406,
+      "ci": [
+        0.021621621621621623,
+        0.09189189189189195
+      ]
+    },
+    {
+      "model": "M0",
+      "contrast": "scoring effect (folder-trained)",
+      "metric": "balanced_accuracy",
+      "difference": 0.056459217350306456,
+      "ci": [
+        0.021432638759481683,
+        0.09574973788073925
+      ]
+    },
+    {
+      "model": "M0",
+      "contrast": "scoring effect (folder-trained)",
+      "metric": "auc",
+      "difference": 0.055387788778877844,
+      "ci": [
+        0.018207961610141942,
+        0.09780356927535179
+      ]
+    },
+    {
+      "model": "M0",
+      "contrast": "scoring effect (adjudicated-trained)",
+      "metric": "accuracy",
+      "difference": 0.06486486486486487,
+      "ci": [
+        0.032432432432432434,
+        0.10270270270270265
+      ]
+    },
+    {
+      "model": "M0",
+      "contrast": "scoring effect (adjudicated-trained)",
+      "metric": "balanced_accuracy",
+      "difference": 0.06676685525695425,
+      "ci": [
+        0.032902360904680295,
+        0.10501499040782834
+      ]
+    },
+    {
+      "model": "M0",
+      "contrast": "scoring effect (adjudicated-trained)",
+      "metric": "auc",
+      "difference": 0.06038778877887796,
+      "ci": [
+        0.02578355666444942,
+        0.1022511724718127
+      ]
+    }
+  ]
+}
