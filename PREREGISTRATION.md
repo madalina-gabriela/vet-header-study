@@ -229,6 +229,7 @@ analyses are therefore **exploratory** and are labelled as such.
 
 ## Amendment 6 — 2026-11-25 (labels v2 and matched-coverage comparison; after the audit was scored, before Test 6 results)
 
+- **Correction of the adjudicator (recorded 2026-11-26; the 2026-11-25 text above is left as written).** Amendment 1 states that one veterinarian adjudicated the 18 header-discordant patients. That attribution is wrong, as are the later sentences that give those decisions to the veterinarian (Amendments 3 and 4). The adjudication was made by the first author. A veterinarian independently re-reviewed the cases from the images only. The counts are unchanged: header correct 12, folder correct 4, indeterminate 2.
 - **Labels v2.** Adjudicated labels (v1) updated with the outcome of the blind audit after
   re-examination with the clinical record. The three audit disagreements were all resolved in
   favour of the folder label, so v2 equals v1 for all 185 patients; the 2 indeterminate patients
