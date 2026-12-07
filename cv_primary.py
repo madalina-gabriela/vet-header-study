@@ -700,12 +700,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     write = sub.add_parser("write-folds", help="Write folds_rep{r}.json and exit.")
     write.add_argument("--reps", type=int, nargs="+", default=list(DECLARED_REPS))
-    write.add_argument("--data_root", type=Path, default=Path("/home/miorga/Doctorat/vet_dataset"))
-    write.add_argument("--anon_root", type=Path, default=Path("/home/miorga/Doctorat/vet_dataset_anon"))
+    # The case sheet is local and is not part of this repository.
+    write.add_argument("--data_root", type=Path, default=Path("vet_dataset"))
+    write.add_argument("--anon_root", type=Path, default=Path("vet_dataset_anon"))
     write.add_argument(
         "--adjudication_csv",
         type=Path,
-        default=Path("/home/miorga/Doctorat/private/adjudication_sheet.csv"),
+        default=Path("private/adjudication_sheet.csv"),
     )
     write.add_argument("--out_dir", type=Path, default=FOLDS_DIR)
     write.set_defaults(func=write_folds)
@@ -713,7 +714,7 @@ def build_parser() -> argparse.ArgumentParser:
     train = sub.add_parser("train", help="Train the given configs for one declared repetition.")
     train.add_argument("--rep", type=int, required=True)
     train.add_argument("--configs", nargs="+", default=["M0", "M2", "M1"])
-    train.add_argument("--data_root", type=Path, default=Path("/home/miorga/Doctorat/vet_dataset_anon"))
+    train.add_argument("--data_root", type=Path, default=Path("vet_dataset_anon"))
     train.add_argument("--folds_dir", type=Path, default=FOLDS_DIR)
     train.add_argument("--out_dir", type=Path, default=SCRIPT_DIR / "outputs" / "cv_primary")
     train.add_argument("--cache_dir", type=Path, default=Path("/content/cv_dicom_cache") if Path("/content").is_dir() else SCRIPT_DIR / "cache_dicom_uint8_cv_primary")

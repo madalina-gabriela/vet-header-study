@@ -119,7 +119,7 @@ def main() -> None:
     ap.add_argument("--labels", default="adjudicated", choices=("adjudicated", "folder"))
     ap.add_argument("--models", default="M2,M0")
     ap.add_argument("--cv_dir", type=Path, default=SCRIPT_DIR / "outputs" / "cv")
-    ap.add_argument("--anon_root", type=Path, default=Path("/home/miorga/Doctorat/vet_dataset_anon"))
+    ap.add_argument("--anon_root", type=Path, default=Path("vet_dataset_anon"))
     ap.add_argument("--cache_dir", type=Path, default=SCRIPT_DIR / "cache_dicom_uint8_anon")
     ap.add_argument("--out_dir", type=Path, default=SCRIPT_DIR / "outputs" / "test6_degradations")
     ap.add_argument("--limit", type=int, default=0, help="Images per fold (timing check only).")

@@ -60,10 +60,10 @@ def deidentify(ds: pydicom.Dataset, case_id: str, study_uid: str) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--anon_root", type=Path, default=Path("/home/miorga/Doctorat/vet_dataset_anon"))
-    ap.add_argument("--mapping_file", type=Path, default=Path("/home/miorga/Doctorat/private/anon_dicom_mapping.json"))
+    ap.add_argument("--anon_root", type=Path, default=Path("vet_dataset_anon"))
+    ap.add_argument("--mapping_file", type=Path, default=Path("private/anon_dicom_mapping.json"))
     ap.add_argument("--cv_dir", type=Path, default=SCRIPT_DIR / "outputs" / "cv")
-    ap.add_argument("--out_dir", type=Path, default=Path("/home/miorga/Doctorat/private/blind_audit"))
+    ap.add_argument("--out_dir", type=Path, default=Path("private/blind_audit"))
     ap.add_argument("--per_species", type=int, default=18)
     ap.add_argument("--seed", type=int, default=20261125)
     ap.add_argument("--rebuild_from_key", action="store_true",

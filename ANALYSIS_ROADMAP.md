@@ -2,9 +2,9 @@
 
 ## Principiu
 
-- **Originale:** `/home/miorga/Doctorat/vet_dataset` — **doar citire**, niciodată rescrise.
-- **Lucru:** `/home/miorga/Doctorat/vet_dataset_anon` — copie de-identificată (foldere `pt_*` / `im_*`, antete curățate).
-- **Hartă inversă:** `private/anon_dicom_mapping.json` — **local, nepublicat** (revedere clinică internă).
+- **Originale:** `vet_dataset` — **doar citire**, niciodată rescrise.
+- **Lucru:** `vet_dataset_anon` — copie de-identificată (foldere `pt_*` / `im_*`, antete curățate).
+- **Hartă inversă:** `private/anon_dicom_mapping.json` — rămâne pe calculatorul meu și nu intră în depozit.
 
 ## Cu ce începem (recomandat)
 
@@ -26,6 +26,6 @@
 python prepare_anonymous_cohort.py --overwrite
 
 # Analize viitoare
-python train_vet_classifier.py --data_root /home/miorga/Doctorat/vet_dataset_anon \
-  --splits_file /home/miorga/Doctorat/vet_dataset_anon/splits_patient_seed42.json ...
+python train_vet_classifier.py --data_root vet_dataset_anon \
+  --splits_file vet_dataset_anon/splits_patient_seed42.json ...
 ```

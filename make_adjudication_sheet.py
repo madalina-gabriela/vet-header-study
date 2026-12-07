@@ -23,9 +23,9 @@ FOLDER_SPECIES = {"Catei": "Dog", "Pisici": "Cat"}
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--anon_root", type=Path, default=Path("/home/miorga/Doctorat/vet_dataset_anon"))
-    p.add_argument("--mapping_file", type=Path, default=Path("/home/miorga/Doctorat/private/anon_dicom_mapping.json"))
-    p.add_argument("--out", type=Path, default=Path("/home/miorga/Doctorat/private/adjudication_sheet.csv"))
+    p.add_argument("--anon_root", type=Path, default=Path("vet_dataset_anon"))
+    p.add_argument("--mapping_file", type=Path, default=Path("private/anon_dicom_mapping.json"))
+    p.add_argument("--out", type=Path, default=Path("private/adjudication_sheet.csv"))
     p.add_argument("--seed", type=int, default=20261124)
     args = p.parse_args()
 

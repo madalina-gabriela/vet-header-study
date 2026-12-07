@@ -17,7 +17,7 @@ import pydicom
 from label_matrix import load_patient_probs
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-PRIVATE = Path("/home/miorga/Doctorat/private")
+PRIVATE = Path("private")  # local only; I do not publish the reverse map or the audit key
 FOLDER_SPECIES = {"Catei": "Dog", "Pisici": "Cat"}
 LABEL = {"dog": 0, "cat": 1}
 
@@ -30,7 +30,7 @@ def flagged(run_dir: Path) -> set[str]:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--cv_dir", type=Path, default=SCRIPT_DIR / "outputs" / "cv")
-    ap.add_argument("--anon_root", type=Path, default=Path("/home/miorga/Doctorat/vet_dataset_anon"))
+    ap.add_argument("--anon_root", type=Path, default=Path("vet_dataset_anon"))
     ap.add_argument("--mapping_file", type=Path, default=PRIVATE / "anon_dicom_mapping.json")
     ap.add_argument("--audit_key", type=Path, default=PRIVATE / "blind_audit_KEY_do_not_share.csv")
     ap.add_argument("--audit_answers", type=Path, default=PRIVATE / "blind_audit_responses_frozen_2026-11-25.csv")

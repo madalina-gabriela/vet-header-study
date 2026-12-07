@@ -16,7 +16,7 @@ from pathlib import Path
 from scipy.stats import beta
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-PRIVATE = Path("/home/miorga/Doctorat/private")
+PRIVATE = Path("private")
 
 
 def cp_upper_one_sided(k: int, n: int, alpha: float = 0.05) -> float:

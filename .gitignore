@@ -29,3 +29,6 @@ venv/
 # Large or local-only artifacts
 *.dcm
 splits.json
+
+# Reverse map, case sheet, and blinded review keys. Never publish.
+private/

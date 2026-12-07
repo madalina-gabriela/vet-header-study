@@ -121,12 +121,13 @@ def scrub_dataset(ds: Dataset, anon_patient_id: str, breed_normalized: str) -> N
 
 def main() -> None:
     p = argparse.ArgumentParser(description="Create de-identified DICOM working copy.")
-    p.add_argument("--source", type=Path, default=Path("/home/miorga/Doctorat/vet_dataset"))
-    p.add_argument("--dest", type=Path, default=Path("/home/miorga/Doctorat/vet_dataset_anon"))
+    # The reverse map is written under private/ and is not committed.
+    p.add_argument("--source", type=Path, default=Path("vet_dataset"))
+    p.add_argument("--dest", type=Path, default=Path("vet_dataset_anon"))
     p.add_argument(
         "--mapping_file",
         type=Path,
-        default=Path("/home/miorga/Doctorat/private/anon_dicom_mapping.json"),
+        default=Path("private/anon_dicom_mapping.json"),
     )
     p.add_argument("--cats_dir", default="Pisici")
     p.add_argument("--dogs_dir", default="Catei")

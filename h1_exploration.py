@@ -55,7 +55,7 @@ def protocol_table(anon_root: Path) -> list[dict]:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--cv_dir", type=Path, default=SCRIPT_DIR / "outputs" / "cv")
-    ap.add_argument("--anon_root", type=Path, default=Path("/home/miorga/Doctorat/vet_dataset_anon"))
+    ap.add_argument("--anon_root", type=Path, default=Path("vet_dataset_anon"))
     ap.add_argument("--out_dir", type=Path, default=SCRIPT_DIR / "outputs" / "h1_exploration")
     ap.add_argument("--n_boot", type=int, default=5000)
     ap.add_argument("--seed", type=int, default=42)

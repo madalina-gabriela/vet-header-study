@@ -45,7 +45,7 @@ python train_vet_classifier.py \
 
 List experiment codes: `python train_vet_classifier.py --list_experiments`
 
-Legacy ResNet-only script: `train_catdog.py`. DenseNet baseline: `train_densenet121.py`.
+`train_catdog.py` is the shared training step. The comparison entry point is `train_vet_classifier.py`.
 
 ## Analysis utilities
 
@@ -66,7 +66,7 @@ The published feasibility study **does not include external multi-center validat
 
 ## Ethics and data use
 
-Radiographs were collected under third-party hospital governance. Do not redistribute DICOM or derived caches publicly. This repository contains **code and anonymized split definitions only**.
+Radiographs were collected under third-party hospital governance. Do not redistribute DICOM or derived caches publicly. This repository contains **code and anonymized split definitions only**. The reverse identification map and the case sheet stay in `private/` and are not in this repository.
 
 ## License
 

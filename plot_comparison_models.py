@@ -44,7 +44,7 @@ def load_best(exp_root: Path) -> Dict[str, Any] | None:
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("--comparison_dir", type=str, default="/home/miorga/Doctorat/test_comparison")
+    p.add_argument("--comparison_dir", type=str, default="test_comparison")
     p.add_argument("--output", type=str, default="")
     p.add_argument(
         "--codes",

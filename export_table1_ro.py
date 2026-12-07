@@ -162,7 +162,7 @@ def write_docx(path: Path, data: Dict[str, List[str]], equipment: str, footnotes
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--data_root", type=Path, default=Path("/home/miorga/Doctorat/vet_dataset_anon"))
+    p.add_argument("--data_root", type=Path, default=Path("vet_dataset_anon"))
     p.add_argument("--out_dir", type=Path, default=Path(__file__).resolve().parent / "outputs" / "table1")
     args = p.parse_args()
     data = compute(args.data_root)
