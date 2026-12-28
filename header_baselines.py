@@ -103,6 +103,25 @@ def read_preds(path: str) -> list[dict]:
     return rows
 
 
+def load_label_file(path: Path) -> dict[str, int]:
+    """Animal labels from a labels_v2/v3 file. Empty labels are excluded animals."""
+    return {
+        r["patient"]: int(r["label_v2"])
+        for r in csv.DictReader(open(path, encoding="utf-8"))
+        if r["label_v2"] != ""
+    }
+
+
+def apply_label_file(rows: list[dict], label_map: dict[str, int]) -> None:
+    missing = sorted({r["patient"] for r in rows if r["patient"] not in label_map})
+    if missing:
+        raise SystemExit(
+            "Animals in the predictions are missing from the label file: " + ", ".join(missing)
+        )
+    for r in rows:
+        r["label"] = label_map[r["patient"]]
+
+
 def patient_scores(rows: list[dict], probs: np.ndarray) -> dict[str, tuple[float, int]]:
     acc = defaultdict(list)
     lab = {}
@@ -118,7 +137,8 @@ def bal_acc(p: np.ndarray, y: np.ndarray) -> float:
 
 
 def run(run_dir: Path, anon_root: Path, n_boot: int, seed: int,
-        header_levels: tuple[str, ...] = ("H1", "H2", "H3")) -> dict:
+        header_levels: tuple[str, ...] = ("H1", "H2", "H3"),
+        labels_file: Path | None = None) -> dict:
     arm_names = list(header_levels) + ["Pixels", "Combined"]
     header_cache: dict[str, dict] = {}
 
@@ -131,6 +151,12 @@ def run(run_dir: Path, anon_root: Path, n_boot: int, seed: int,
     all_held = sorted(glob.glob(str(run_dir / "fold_*" / "oof_images.csv")))
     folds = [read_preds(f) for f in all_held]
     inner_val = [read_preds(f.replace("oof_images", "inner_val_images")) for f in all_held]
+    # v3 labels replace the adjudicated training and evaluation labels only.
+    # Folder runs keep the folder label stored in the prediction files.
+    if labels_file is not None and run_dir.name.endswith("_adjudicated"):
+        label_map = load_label_file(labels_file)
+        for rows in folds + inner_val:
+            apply_label_file(rows, label_map)
 
     scores = {a: {} for a in arm_names}
     chosen_c = defaultdict(list)
@@ -189,12 +215,17 @@ def main() -> None:
     ap.add_argument("--out_dir", type=Path, default=SCRIPT_DIR / "outputs" / "test3_header_baselines")
     ap.add_argument("--n_boot", type=int, default=5000)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--labels_file", type=Path, default=None,
+                    help="Replace labels on _adjudicated runs only. Folder runs are unchanged.")
     args = ap.parse_args()
+    if args.labels_file is not None:
+        args.out_dir = args.out_dir.with_name(args.out_dir.name + "_" + args.labels_file.stem)
 
     results = {}
     lines = ["# Test 3: header-only baselines versus pixels (patient level, out-of-fold)", ""]
     for run_name in ("M2_adjudicated", "M0_adjudicated", "M2_folder", "M0_folder"):
-        res = run(args.cv_dir / run_name, args.anon_root, args.n_boot, args.seed)
+        res = run(args.cv_dir / run_name, args.anon_root, args.n_boot, args.seed,
+                  labels_file=args.labels_file)
         results[run_name] = {k: v for k, v in res.items() if k not in ("patients", "labels", "patient_probs")}
         lines += [f"## {run_name} ({res['n_patients']} patients, {res['n_cats']} cats)", "",
                   "| Arm | ROC-AUC [95% CI] | Balanced accuracy [95% CI] | C per fold |", "|---|---|---|---|"]

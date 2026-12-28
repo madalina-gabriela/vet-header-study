@@ -59,14 +59,19 @@ def main() -> None:
     ap.add_argument("--out_dir", type=Path, default=SCRIPT_DIR / "outputs" / "h1_exploration")
     ap.add_argument("--n_boot", type=int, default=5000)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--labels_file", type=Path, default=None,
+                    help="Passed to header_baselines.run. Applied to _adjudicated runs only.")
     args = ap.parse_args()
+    if args.labels_file is not None:
+        args.out_dir = args.out_dir.with_name(args.out_dir.name + "_" + args.labels_file.stem)
 
     fmt = lambda v, ci: f"{v:.3f} [{ci[0]:.3f}, {ci[1]:.3f}]"
     results = {}
     lines = ["# Exploratory: what H1 carries, and pixel AUC conditional on H1", "",
              "Protocol table uses archive folders (images), not adjudicated labels.", ""]
     for run_name in ("M2_adjudicated", "M0_adjudicated", "M2_folder", "M0_folder"):
-        res = run(args.cv_dir / run_name, args.anon_root, args.n_boot, args.seed, header_levels=("H1", "H1a", "H1b"))
+        res = run(args.cv_dir / run_name, args.anon_root, args.n_boot, args.seed,
+                  header_levels=("H1", "H1a", "H1b"), labels_file=args.labels_file)
         y, P = res["labels"], res["patient_probs"]
         strata = stratified_auc(P["H1"], P["Pixels"], y, args.n_boot, args.seed)
         results[run_name] = {"arms": {a: res["arms"][a] for a in ("H1", "H1a", "H1b", "Pixels")}, "h1_strata": strata}
