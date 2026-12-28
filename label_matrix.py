@@ -17,6 +17,8 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import rankdata
 
+from selective_calibration import load_label_file
+
 SCRIPT_DIR = Path(__file__).resolve().parent
 
 
@@ -57,6 +59,7 @@ def main() -> None:
     ap.add_argument("--out_dir", type=Path, default=SCRIPT_DIR / "outputs" / "label_matrix")
     ap.add_argument("--n_boot", type=int, default=5000)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--labels_file", type=Path, default=None)
     args = ap.parse_args()
 
     runs = {(m, t): load_patient_probs(args.cv_dir / f"{m}_{t}") for m in ("M2", "M0") for t in ("adjudicated", "folder")}
@@ -65,6 +68,11 @@ def main() -> None:
         "adjudicated": np.array([runs[("M2", "adjudicated")][1][k] for k in patients]),
         "folder": np.array([runs[("M2", "folder")][1][k] for k in patients]),
     }
+    if args.labels_file:
+        label_map = load_label_file(args.labels_file)
+        if set(label_map) != set(patients):
+            raise SystemExit("Label file and scored patients differ.")
+        label_sets["adjudicated"] = np.array([label_map[k] for k in patients])
     n = len(patients)
     n_changed = int((label_sets["adjudicated"] != label_sets["folder"]).sum())
 
