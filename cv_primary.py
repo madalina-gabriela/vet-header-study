@@ -6,8 +6,10 @@ a command-line option. This entry point trains only M0, M2, and M1, in the
 order given on the command line. It does not train M3–M10.
 
 write-folds reads the local adjudication sheet and writes folds_rep{r}.json.
-train loads those files and does not read the sheet. y_folder is stored and
-written with predictions; the loss uses y_adjudicated only.
+train loads those files and does not read the sheet. The fold assignment stays
+the one stratified by y_adjudicated. --train_label selects the loss, the
+internal-validation macro-F1, and the class weights: y_adjudicated (default)
+or y_folder. Both labels are written with the predictions.
 
 Declared Colab run (repetition 0 only), after mounting Drive and cd to this
 directory:
@@ -15,6 +17,14 @@ directory:
     PYTHONHASHSEED=42 python cv_primary.py train --rep 0 --configs M0 M2 M1 \\
         --data_root /content/drive/MyDrive/vet_dataset_anon \\
         --out_dir outputs/cv_primary
+
+Folder-label run (Amendment 8, item 9). Use a new output folder. Do not point
+--out_dir at the Drive folder that already holds the adjudicated runs:
+
+    PYTHONHASHSEED=42 python cv_primary.py train --rep 0 --configs M0 M2 \\
+        --train_label y_folder \\
+        --data_root /content/drive/MyDrive/vet_dataset_anon \\
+        --out_dir /content/drive/MyDrive/cv_primary_folder
 """
 
 from __future__ import annotations
@@ -204,11 +214,17 @@ def build_cohort(data_root: Path, anon_root: Path, adjudication_csv: Path) -> Di
     return {"animals": animals, "excluded": excluded, "n_images": n_images}
 
 
-def _weights_from_animals(animal_ids: Sequence[str], animals: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
+def _weights_from_animals(
+    animal_ids: Sequence[str],
+    animals: Dict[str, Dict[str, Any]],
+    label_key: str = "y_adjudicated",
+) -> Dict[str, Any]:
     """w_c = N / (2 n_c) on internal-training animals, not on images."""
+    if label_key not in ("y_adjudicated", "y_folder"):
+        raise SystemExit(f"Unknown training label {label_key!r}.")
     n_c = [0, 0]
     for animal_id in animal_ids:
-        n_c[int(animals[animal_id]["y_adjudicated"])] += 1
+        n_c[int(animals[animal_id][label_key])] += 1
     total = float(sum(n_c))
     if min(n_c) < 1:
         raise SystemExit(f"Internal-training animals are missing a class: dog={n_c[0]} cat={n_c[1]}.")
@@ -219,6 +235,7 @@ def _weights_from_animals(animal_ids: Sequence[str], animals: Dict[str, Dict[str
         "n_cat": n_c[1],
         "w_dog": total / (2.0 * n_c[0]),
         "w_cat": total / (2.0 * n_c[1]),
+        "label_key": label_key,
     }
 
 
@@ -396,15 +413,21 @@ def _loader(samples, image_ids, cache_dir, transform, batch_size, num_workers, s
     )
 
 
-def _expand(animal_ids: Sequence[str], animals: Dict[str, Any], data_root: Path, which: str):
+def _expand(
+    animal_ids: Sequence[str],
+    animals: Dict[str, Any],
+    data_root: Path,
+    which: str,
+    label_key: str,
+):
     samples: List[Tuple[Path, int]] = []
     image_ids: List[str] = []
     meta: List[Dict[str, Any]] = []
     for animal_id in animal_ids:
         animal = animals[animal_id]
         for image in animal["images"]:
-            # Loss label is adjudicated. y_folder is carried in meta and never sampled.
-            samples.append((data_root / image["image_id"], int(image["y_adjudicated"])))
+            # Loss and internal validation use label_key. Both labels stay in meta.
+            samples.append((data_root / image["image_id"], int(image[label_key])))
             image_ids.append(image["image_id"])
             meta.append(
                 {
@@ -430,6 +453,13 @@ def train_one_fold(
     done = fold_dir / "run.json"
     pred_path = fold_dir / "predictions.csv"
     if done.exists() and pred_path.exists() and not args.overwrite:
+        previous = json.loads(done.read_text(encoding="utf-8"))
+        previous_label = previous.get("train_label", "y_adjudicated")
+        if previous_label != args.train_label:
+            raise SystemExit(
+                f"{done} was trained on {previous_label}, not {args.train_label}. "
+                "Refusing to skip or overwrite it. Use a new output folder."
+            )
         print(f"{config} rep {args.rep} fold {fold['fold']}: already done, skipping", flush=True)
         return
     fold_dir.mkdir(parents=True, exist_ok=True)
@@ -455,15 +485,27 @@ def train_one_fold(
         train_geom=str(exp.get("train_geom", "default")),
     )
     cache = Path(args.cache_dir)
-    train_s, train_ids, _ = _expand(fold["internal_train"], animals, data_root, "internal_train")
-    val_s, val_ids, _ = _expand(fold["internal_val"], animals, data_root, "internal_val")
-    held_s, held_ids, held_meta = _expand(fold["held_out"], animals, data_root, "held_out")
-    if any(y != meta["y_adjudicated"] for (_, y), meta in zip(held_s, held_meta)):
-        raise SystemExit("Held-out sample label is not y_adjudicated.")
+    label_key = args.train_label
+    train_s, train_ids, _ = _expand(fold["internal_train"], animals, data_root, "internal_train", label_key)
+    val_s, val_ids, _ = _expand(fold["internal_val"], animals, data_root, "internal_val", label_key)
+    held_s, held_ids, held_meta = _expand(fold["held_out"], animals, data_root, "held_out", label_key)
+    if any(y != meta[label_key] for (_, y), meta in zip(held_s, held_meta)):
+        raise SystemExit(f"Held-out sample label is not {label_key}.")
     train_loader = _loader(train_s, train_ids, cache, train_t, args.batch_size, args.num_workers, True, seed)
     val_loader = _loader(val_s, val_ids, cache, eval_t, args.batch_size, args.num_workers, False, seed)
 
-    weights_info = fold["class_weights_internal_train"]
+    # Frozen fold weights are the adjudicated ones. Recompute from the training label
+    # on the same internal-training animals. The adjudicated default matches the file.
+    weights_info = _weights_from_animals(fold["internal_train"], animals, label_key)
+    if label_key == "y_adjudicated":
+        frozen = fold["class_weights_internal_train"]
+        if (
+            int(frozen["n_dog"]) != weights_info["n_dog"]
+            or int(frozen["n_cat"]) != weights_info["n_cat"]
+            or abs(float(frozen["w_dog"]) - weights_info["w_dog"]) > 1e-12
+            or abs(float(frozen["w_cat"]) - weights_info["w_cat"]) > 1e-12
+        ):
+            raise SystemExit("Recomputed adjudicated class weights do not match the fold file.")
     class_weights = torch.tensor(
         [weights_info["w_dog"], weights_info["w_cat"]], dtype=torch.float32, device=device
     )
@@ -529,7 +571,7 @@ def train_one_fold(
 
     held_loader = _loader(held_s, held_ids, cache, eval_t, args.batch_size, args.num_workers, False, seed)
     y_true, _y_pred, y_prob = predict(model, held_loader, device, tta=True)
-    if len(y_prob) != len(held_meta) or not np.array_equal(y_true, [m["y_adjudicated"] for m in held_meta]):
+    if len(y_prob) != len(held_meta) or not np.array_equal(y_true, [m[label_key] for m in held_meta]):
         raise SystemExit("Prediction order does not match the held-out images.")
 
     with pred_path.open("w", newline="", encoding="utf-8") as fh:
@@ -573,6 +615,7 @@ def train_one_fold(
         "training_time_seconds": round(training_seconds, 3),
         "seed": seed,
         "epochs_ran": history[-1]["epoch"],
+        "train_label": label_key,
         "class_weights": weights_info,
         "history": history,
         "inference": "mean of image and horizontal-flip softmax; animal score is mean p_cat; threshold 0.5",
@@ -648,6 +691,38 @@ def _assemble(rep_dir: Path, config: str) -> None:
     print(f"assembled {out_csv} ({len(rows)} images) and {runs_path}", flush=True)
 
 
+def _refuse_adjudicated_output(out: Path) -> None:
+    """Folder-label training must land in a new folder, including on Drive."""
+    if "cv_primary" in out.parts:
+        raise SystemExit(
+            f"Folder-label training must not write into {out}. "
+            "Use a new folder, for example cv_primary_folder."
+        )
+    if not out.exists():
+        return
+    for run_path in sorted(out.glob("rep*/**/run.json")):
+        previous = json.loads(run_path.read_text(encoding="utf-8"))
+        previous_label = previous.get("train_label", "y_adjudicated")
+        if previous_label != "y_folder":
+            raise SystemExit(
+                f"{run_path} was trained on {previous_label}. "
+                "Refusing to reuse that folder. Use a new output folder."
+            )
+    for pred_path in sorted(out.glob("rep*/*/predictions_images.csv")):
+        marker = pred_path.parent / "fold_0" / "run.json"
+        if not marker.is_file():
+            raise SystemExit(
+                f"{pred_path} is an existing assembled run without a folder-label record. "
+                "Refusing to reuse that folder. Use a new output folder."
+            )
+        previous = json.loads(marker.read_text(encoding="utf-8"))
+        if previous.get("train_label") != "y_folder":
+            raise SystemExit(
+                f"{pred_path} is not a folder-label run. "
+                "Refusing to reuse that folder. Use a new output folder."
+            )
+
+
 def train_command(args: argparse.Namespace) -> None:
     if args.rep not in DECLARED_REPS:
         raise SystemExit(
@@ -657,9 +732,16 @@ def train_command(args: argparse.Namespace) -> None:
     for config in args.configs:
         if config not in ALLOWED_CONFIGS:
             raise SystemExit(f"Refusing {config}. This entry point trains only M0, M1, and M2.")
+    if args.train_label not in ("y_adjudicated", "y_folder"):
+        raise SystemExit(f"Unknown training label {args.train_label!r}.")
+    if args.out_dir is None:
+        folder = "cv_primary" if args.train_label == "y_adjudicated" else "cv_primary_folder"
+        args.out_dir = SCRIPT_DIR / "outputs" / folder
     out = Path(args.out_dir).resolve()
     if "test_comparison" in out.parts:
         raise SystemExit("Refusing to write inside test_comparison.")
+    if args.train_label == "y_folder":
+        _refuse_adjudicated_output(out)
     folds_path = Path(args.folds_dir) / f"folds_rep{args.rep}.json"
     payload = load_folds(folds_path, args.rep)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -668,6 +750,12 @@ def train_command(args: argparse.Namespace) -> None:
         f"(split seed and training seed = {BASE_SEED}+rep). "
         f"This process runs repetition {args.rep} only, configs {' then '.join(args.configs)}. "
         f"Device: {device}. GPU bitwise determinism was not verified.",
+        flush=True,
+    )
+    print(
+        f"Training label: {args.train_label}. "
+        "Folds stay the assignment stored in the fold file. "
+        "Class weights and internal-validation macro-F1 use the training label.",
         flush=True,
     )
     print(
@@ -716,7 +804,18 @@ def build_parser() -> argparse.ArgumentParser:
     train.add_argument("--configs", nargs="+", default=["M0", "M2", "M1"])
     train.add_argument("--data_root", type=Path, default=Path("vet_dataset_anon"))
     train.add_argument("--folds_dir", type=Path, default=FOLDS_DIR)
-    train.add_argument("--out_dir", type=Path, default=SCRIPT_DIR / "outputs" / "cv_primary")
+    train.add_argument(
+        "--train_label",
+        choices=("y_adjudicated", "y_folder"),
+        default="y_adjudicated",
+        help="Loss, class weights, and internal-validation label. Folds are not redrawn.",
+    )
+    train.add_argument(
+        "--out_dir",
+        type=Path,
+        default=None,
+        help="Default: outputs/cv_primary for y_adjudicated, outputs/cv_primary_folder for y_folder. Folder-label training refuses the adjudicated cv_primary folder, including a copy on Drive.",
+    )
     train.add_argument("--cache_dir", type=Path, default=Path("/content/cv_dicom_cache") if Path("/content").is_dir() else SCRIPT_DIR / "cache_dicom_uint8_cv_primary")
     train.add_argument("--img_size", type=int, default=224)
     train.add_argument("--batch_size", type=int, default=16)
