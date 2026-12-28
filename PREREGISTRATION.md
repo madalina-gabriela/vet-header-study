@@ -245,3 +245,52 @@ analyses are therefore **exploratory** and are labelled as such.
   adjudicated versus trained on folder labels.
 - **Test 6 at matched coverage.** For every degradation condition, the same risk at coverage
   c ∈ {0.80, 0.90} is reported (per-fold temperatures from Test 5), next to the undegraded value.
+
+## Amendment 8 — 2026-12-29 (revision after peer review; before the analyses listed below)
+
+Amendment 7 is in `ANALYSIS_PLAN_CV.md`.
+
+**State at the time of writing.** The analyses below were requested by the reviewers or
+follow from their comments. All results of the submitted manuscript had been seen, as had the
+adjudicated-label runs of the confirmatory cross-validation. The new analyses are therefore
+exploratory.
+
+**Corrections.**
+- Amendment 3 states that the blind audit was performed by the veterinarian. This is wrong:
+  it was performed by the first author, who had also made the folder labels. The audit
+  measures intra-reader consistency, not label correctness.
+- Adjudication case A10 (`Pisici/pt_fbfe5e92c1b110ea`) is a dog, according to the
+  hospital record (poodle), the station field and the breed entry in the header. The first author
+  and the veterinarian had both read it as a cat from the image. Corrected counts: folder wrong
+  13/185, station field wrong 3/185. The image classifiers are re-scored, not retrained;
+  header-based predictors are refitted.
+
+**Analyses.**
+1. *Unreviewed animals.* The 7 animals flagged only by adjudicated-label models are read blind
+   by the first author, mixed in random order with 14 animals already read. No independent
+   reader was available in the revision period.
+2. *Error-rate scenarios.* Best and worst case for both sources on 187 animals, including the
+   indeterminate and unreviewed animals and the audit upper limit.
+3. *Calibration.* T = 1 becomes the main analysis. Sensitivity: temperature fitted on
+   animal-level mean logits, and temperature for each fold fitted on the held-out predictions
+   of the other four folds.
+4. *Matched comparisons.* Dog-cat pairs, 1:1 without replacement, matched on weight (ratio at
+   most 1.25) and, separately, on exposure (tube voltage within 5 kV and exposure ratio at
+   most 1.25). AUC and accuracy for both networks.
+5. *Images per animal.* Accuracy by number of images (1, 2-3, 4 or more). Animal-weighted
+   training is run only if accuracy differs between groups by more than 5 percentage points
+   with both networks.
+6. *Network agreement.* Number of animals with the same and with different predictions.
+7. *Degradations.* Downscaling by 16 and 32; noise and JPEG applied after resizing to the
+   network input.
+8. *Occlusion.* Body masked, then background masked; change in accuracy for both networks.
+   Grad-CAM for a random sample (seed 42) and for all misclassified animals.
+9. *Training labels.* ResNet-18 and EfficientNet-B0 trained on folder labels with the folds,
+   seeds and settings of `cv_primary_splits/folds_rep0-2.json`, compared with the existing
+   adjudicated-label runs. Class weights and early stopping use the training label; both
+   regimes are scored on the corrected labels. This replaces the statement in
+   `ANALYSIS_PLAN_CV.md` that the folder-label analysis is not repeated.
+
+Intervals use 5000 animal-level bootstrap resamples (seed 42). An interval that contains zero
+is reported as "no effect was detected", not as absence of an effect.
+
