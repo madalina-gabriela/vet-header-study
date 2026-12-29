@@ -1,0 +1,5 @@
+images in cohort: 587
+mask fraction < 5%: 0
+mask fraction > 90%: 1
+mask fraction min/median/max: 0.0807 / 0.4227 / 0.9422
+masks checked: 20, seed 42

@@ -2,10 +2,13 @@
 """
 Test 6 (PREREGISTRATION.md, Test 6 and Amendment 5): image degradations.
 
-Each fold's held-out images are degraded and scored with that fold's model(s). Degradations act on the
+Each fold's held-out images are degraded and scored with that fold's model(s). Most degradations act on the
 8-bit image produced by the standard preprocessing (VOI window, 1–99th percentile, MONOCHROME1 handled),
 before the evaluation resize/crop, except the VOI fallback, which recomputes the 8-bit image from the
-DICOM with min–max scaling. Runs whose folds are identical (M2 and M0 on the same labels) share one pass.
+DICOM with min–max scaling. JPEG and Gaussian noise are applied after Resize(257) and CenterCrop(224),
+before normalization. Downscaling includes factors 16 and 32, with the same resize-back as factors 2–8.
+Runs whose folds are identical (M2 and M0 on the same labels) share one pass.
+Scoring uses labels_v3.csv at T = 1, as in rescore_test6.py.
 """
 from __future__ import annotations
 
@@ -15,7 +18,6 @@ import glob
 import hashlib
 import io
 import json
-from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
@@ -26,16 +28,19 @@ from pydicom.pixel_data_handlers.util import apply_modality_lut
 
 from dicom_preprocess import CACHE_VERSION, _apply_monochrome1_inversion, dicom_to_uint8
 from gradcam import load_model_from_checkpoint
-from label_matrix import auc
-from transforms_vet import make_transforms
+from rescore_test6 import score_logits
+from transforms_vet import _norm_constants, make_transforms
+from torchvision import transforms
 
 SCRIPT_DIR = Path(__file__).resolve().parent
+# Applied after the evaluation resize and crop, on the 224 x 224 image, before normalization.
+INPUT_CONDITIONS = {"jpeg", "noise"}
 
 CONDITIONS = (
     [("none", None)]
     + [("jpeg", q) for q in (90, 70, 50, 30, 10)]
     + [("noise", s) for s in (0.01, 0.02, 0.05, 0.1)]
-    + [("downscale", f) for f in (2, 4, 8)]
+    + [("downscale", f) for f in (2, 4, 8, 16, 32)]
     + [("crop_bottom", p) for p in (5, 10, 20)]
     + [("bit_depth", b) for b in (8, 6, 4)]
     + [("invert", None), ("voi_fallback", None), ("hist_match", None)]
@@ -74,13 +79,7 @@ def degrade(a: np.ndarray, kind: str, level, dcm: Path, ref_cdf: np.ndarray, rng
     x = a.astype(np.float32) / 255.0
     if kind == "none":
         return a
-    if kind == "jpeg":
-        buf = io.BytesIO()
-        Image.fromarray(a, mode="L").save(buf, format="JPEG", quality=int(level))
-        return np.array(Image.open(io.BytesIO(buf.getvalue())).convert("L"))
-    if kind == "noise":
-        x = x + rng.normal(0, level, x.shape).astype(np.float32)
-    elif kind == "downscale":
+    if kind == "downscale":
         h, w = a.shape
         small = Image.fromarray(a, mode="L").resize((max(1, w // level), max(1, h // level)), Image.BILINEAR)
         return np.array(small.resize((w, h), Image.BILINEAR))
@@ -105,13 +104,22 @@ def degrade(a: np.ndarray, kind: str, level, dcm: Path, ref_cdf: np.ndarray, rng
     return (np.clip(x, 0, 1) * 255.0 + 0.5).astype(np.uint8)
 
 
+def degrade_input(img: Image.Image, kind: str, level, rng: np.random.Generator) -> Image.Image:
+    """JPEG or noise on the image already resized to 257 and cropped to 224."""
+    if kind == "jpeg":
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", quality=int(level))
+        return Image.open(io.BytesIO(buf.getvalue())).convert("L")
+    if kind == "noise":
+        a = np.asarray(img, dtype=np.uint8)
+        x = a.astype(np.float32) / 255.0
+        x = x + rng.normal(0, level, x.shape).astype(np.float32)
+        return Image.fromarray((np.clip(x, 0, 1) * 255.0 + 0.5).astype(np.uint8), mode="L")
+    raise ValueError(f"Not an input-level degradation: {kind}")
+
+
 def read_csv(path: Path) -> list[dict]:
     return list(csv.DictReader(open(path, encoding="utf-8")))
-
-
-def bal_acc(p, y):
-    pred = p >= 0.5
-    return float((pred[y == 1].mean() + (~pred[y == 0]).mean()) / 2)
 
 
 def main() -> None:
@@ -121,7 +129,8 @@ def main() -> None:
     ap.add_argument("--cv_dir", type=Path, default=SCRIPT_DIR / "outputs" / "cv")
     ap.add_argument("--anon_root", type=Path, default=Path("vet_dataset_anon"))
     ap.add_argument("--cache_dir", type=Path, default=SCRIPT_DIR / "cache_dicom_uint8_anon")
-    ap.add_argument("--out_dir", type=Path, default=SCRIPT_DIR / "outputs" / "test6_degradations")
+    ap.add_argument("--out_dir", type=Path, default=SCRIPT_DIR / "outputs" / "test6_degradations_input")
+    ap.add_argument("--labels_file", type=Path, default=SCRIPT_DIR / "outputs" / "labels" / "labels_v3.csv")
     ap.add_argument("--limit", type=int, default=0, help="Images per fold (timing check only).")
     ap.add_argument("--n_boot", type=int, default=5000)
     ap.add_argument("--seed", type=int, default=42)
@@ -148,21 +157,46 @@ def main() -> None:
         held_imgs = {r["image"] for r in read_csv(run_dirs[models[0]] / f"fold_{k}" / "oof_images.csv")}
         train_h = np.mean([hists[i] / hists[i].sum() for i in hists if i not in held_imgs], axis=0)
         ref_cdf = np.cumsum(train_h)
-        nets, tfms, oof = {}, {}, {}
+        nets, tfms, oof, sizes = {}, {}, {}, set()
         for m in models:
             net, meta = load_model_from_checkpoint(run_dirs[m] / f"fold_{k}" / "best_model.pt")
             nets[m] = net.eval()
-            tfms[m] = make_transforms(int(meta.get("img_size", 224)), augmentation="default", resize_mode="center_crop")[1]
+            img_size = int(meta.get("img_size", 224))
+            sizes.add(img_size)
+            tfms[m] = make_transforms(img_size, augmentation="default", resize_mode="center_crop")[1]
             oof[m] = {r["image"]: float(r["logit_cat"]) - float(r["logit_dog"])
                       for r in read_csv(run_dirs[m] / f"fold_{k}" / "oof_images.csv")}
+        if len(sizes) != 1:
+            raise SystemExit(f"Models disagree on img_size: {sorted(sizes)}")
+        img_size = sizes.pop()
+        # Same geometry as the evaluation transform: Resize(257) then CenterCrop(224) when img_size is 224.
+        geo = transforms.Compose([
+            transforms.Resize(int(img_size * 1.15)),
+            transforms.CenterCrop((img_size, img_size)),
+        ])
+        mean, std = _norm_constants()
+        post = transforms.Compose([transforms.ToTensor(), transforms.Normalize(mean=mean, std=std)])
         rng = np.random.default_rng(args.seed + k)
+        # Separate stream: post-crop noise uses a 224 x 224 draw, which must not shift
+        # the fold RNG used by random_intensity on the full image.
+        rng_input = np.random.default_rng(args.seed + 1000 + k)
         for i, r in enumerate(held):
             dcm = args.anon_root / r["image"]
             base = cached_uint8(dcm, args.cache_dir)
-            imgs = [Image.fromarray(degrade(base, kind, level, dcm, ref_cdf, rng), mode="L") for kind, level in CONDITIONS]
+            batch = []
+            for kind, level in CONDITIONS:
+                if kind in INPUT_CONDITIONS:
+                    if kind == "noise":
+                        # Same draw count as the previous full-image noise, so random_intensity is unchanged.
+                        rng.normal(0, level, base.shape)
+                    cropped = degrade_input(geo(Image.fromarray(base, mode="L")), kind, level, rng_input)
+                    batch.append(post(cropped))
+                else:
+                    arr = degrade(base, kind, level, dcm, ref_cdf, rng)
+                    batch.append(tfms[models[0]](Image.fromarray(arr, mode="L")))
             for m in models:
                 with torch.inference_mode():
-                    z = nets[m](torch.stack([tfms[m](im) for im in imgs])).numpy()
+                    z = nets[m](torch.stack(batch)).numpy()
                 for (kind, level), zi in zip(CONDITIONS, z):
                     rows.append({"model": m, "fold": k, "image": r["image"], "patient": r["patient"], "label": int(r["label"]),
                                  "condition": kind, "level": "" if level is None else level,
@@ -178,42 +212,13 @@ def main() -> None:
         w.writerows(rows)
 
     base_check = max(abs(r["logit"] - r["oof_logit"]) for r in rows if r["condition"] == "none")
-    summary = {"labels": args.labels, "baseline_max_abs_logit_diff_vs_oof": base_check, "conditions": []}
-    lines = [f"# Test 6: degradations ({args.labels} labels, patient level)", "",
-             f"Baseline reproduces the out-of-fold logits (max |Δlogit| = {base_check:.2e}).", "",
-             "| Model | Condition | Level | Patient acc. | Δ vs none [95% CI] | Patient AUC | Bal. acc. | Patients flipped |",
-             "|---|---|---|---|---|---|---|---|"]
-    rng = np.random.default_rng(args.seed)
-    for m in models:
-        per = defaultdict(lambda: defaultdict(list))
-        lab = {}
-        for r in rows:
-            if r["model"] == m:
-                per[(r["condition"], r["level"])][r["patient"]].append(1 / (1 + np.exp(-r["logit"])))
-                lab[r["patient"]] = r["label"]
-        patients = sorted(lab)
-        y = np.array([lab[p] for p in patients])
-        P = {c: np.array([np.mean(v[p]) for p in patients]) for c, v in per.items()}
-        base = P[("none", "")]
-        idx = rng.integers(0, len(patients), size=(args.n_boot, len(patients)))
-        correct_base = (base >= 0.5) == y
-        for kind, level in CONDITIONS:
-            c = (kind, "" if level is None else level)
-            p = P[c]
-            correct = (p >= 0.5) == y
-            d = correct.mean() - correct_base.mean()
-            boot = correct[idx].mean(1) - correct_base[idx].mean(1)
-            ci = [float(np.percentile(boot, 2.5)), float(np.percentile(boot, 97.5))]
-            flips = int(((p >= 0.5) != (base >= 0.5)).sum())
-            entry = {"model": m, "condition": kind, "level": c[1], "patient_accuracy": float(correct.mean()),
-                     "delta_accuracy": float(d), "delta_ci": ci, "patient_auc": auc(p, y),
-                     "balanced_accuracy": bal_acc(p, y), "patients_flipped": flips, "n_patients": len(patients)}
-            summary["conditions"].append(entry)
-            lines.append(f"| {m} | {kind} | {c[1]} | {entry['patient_accuracy']:.3f} | {d:+.3f} [{ci[0]:+.3f}, {ci[1]:+.3f}] | "
-                         f"{entry['patient_auc']:.3f} | {entry['balanced_accuracy']:.3f} | {flips} |")
-    json.dump(summary, open(args.out_dir / f"test6_summary_{tag}.json", "w"), indent=2)
-    (args.out_dir / f"test6_summary_{tag}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print("\n".join(lines))
+    print(f"none vs out-of-fold logits: max |Δlogit| = {base_check:.2e}", flush=True)
+    if args.limit:
+        print("Limit run: labels_v3 scoring skipped because not every animal is present.", flush=True)
+        return
+    if args.labels != "adjudicated":
+        raise SystemExit("labels_v3 scoring is defined for the adjudicated runs.")
+    print(score_logits(args.out_dir / f"test6_image_logits_{tag}.csv", args.labels_file, args.out_dir, args.n_boot, args.seed), end="")
 
 
 if __name__ == "__main__":

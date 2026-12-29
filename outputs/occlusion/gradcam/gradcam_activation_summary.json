@@ -1,0 +1,36 @@
+{
+  "seed": 42,
+  "random_animals": 12,
+  "wrong_animals": {
+    "M2": 7,
+    "M0": 11
+  },
+  "random": {
+    "M2": {
+      "n_maps": 12,
+      "mean_activation_inside_mask": 0.7184531666666668,
+      "median_activation_inside_mask": 0.719669,
+      "maps_majority_inside": 11
+    },
+    "M0": {
+      "n_maps": 12,
+      "mean_activation_inside_mask": 0.6909918333333334,
+      "median_activation_inside_mask": 0.6574135,
+      "maps_majority_inside": 10
+    }
+  },
+  "wrong": {
+    "M2": {
+      "n_maps": 19,
+      "mean_activation_inside_mask": 0.7059177894736843,
+      "median_activation_inside_mask": 0.732271,
+      "maps_majority_inside": 17
+    },
+    "M0": {
+      "n_maps": 29,
+      "mean_activation_inside_mask": 0.5312704827586207,
+      "median_activation_inside_mask": 0.552698,
+      "maps_majority_inside": 16
+    }
+  }
+}

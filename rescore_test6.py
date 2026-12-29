@@ -21,19 +21,11 @@ from selective_calibration import load_label_file, sigmoid
 SCRIPT_DIR = Path(__file__).resolve().parent
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--logits", type=Path, default=SCRIPT_DIR / "outputs/test6_degradations/test6_image_logits_adjudicated.csv")
-    ap.add_argument("--labels_file", type=Path, default=SCRIPT_DIR / "outputs/labels/labels_v3.csv")
-    ap.add_argument("--out_dir", type=Path, default=SCRIPT_DIR / "outputs/test6_degradations_labels_v3")
-    ap.add_argument("--n_boot", type=int, default=5000)
-    ap.add_argument("--seed", type=int, default=42)
-    args = ap.parse_args()
-
-    label = load_label_file(args.labels_file)
+def score_logits(logits: Path, labels_file: Path, out_dir: Path, n_boot: int, seed: int) -> str:
+    label = load_label_file(labels_file)
     probs: dict = defaultdict(lambda: defaultdict(list))
     order: list = []
-    with args.logits.open(encoding="utf-8") as fh:
+    with logits.open(encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
             key = (r["model"], r["condition"], r["level"])
             if key not in probs:
@@ -44,7 +36,7 @@ def main() -> None:
         if set(probs[key]) != set(animals):
             raise SystemExit(f"{key}: animals differ from the label file.")
     y = np.array([label[a] for a in animals])
-    idx = np.random.default_rng(args.seed).integers(0, len(y), size=(args.n_boot, len(y)))
+    idx = np.random.default_rng(seed).integers(0, len(y), size=(n_boot, len(y)))
 
     def scores(p: np.ndarray, t: np.ndarray) -> tuple:
         return float(((p >= 0.5) == t).mean()), risk_at(p, t, 0.80), risk_at(p, t, 0.90)
@@ -68,16 +60,28 @@ def main() -> None:
             row[f"{name}_ci"] = [float(lo), float(hi)]
         rows.append(row)
 
-    args.out_dir.mkdir(parents=True, exist_ok=True)
-    (args.out_dir / "test6_rescored.json").write_text(
-        json.dumps({"labels_file": args.labels_file.name, "temperature": 1.0, "n_animals": len(y), "rows": rows}, indent=2), encoding="utf-8")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "test6_rescored.json").write_text(
+        json.dumps({"labels_file": labels_file.name, "temperature": 1.0, "n_animals": len(y), "rows": rows}, indent=2), encoding="utf-8")
     cell = lambda r, n: f"{r[n]:.3f} | {r[n + '_delta']:+.3f} [{r[n + '_ci'][0]:+.3f}, {r[n + '_ci'][1]:+.3f}]"
-    lines = [f"# Test 6 re-scored with {args.labels_file.name}, T = 1 ({len(y)} animals)", "",
+    lines = [f"# Test 6 re-scored with {labels_file.name}, T = 1 ({len(y)} animals)", "",
              "| Model | Condition | Level | Accuracy | Change [95% CI] | Risk @80% | Change [95% CI] | Risk @90% | Change [95% CI] |",
              "|---|---|---|---|---|---|---|---|---|"]
     lines += [f"| {r['model']} | {r['condition']} | {r['level']} | " + " | ".join(cell(r, n) for n in names) + " |" for r in rows]
-    (args.out_dir / "test6_rescored.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print("\n".join(lines))
+    text = "\n".join(lines) + "\n"
+    (out_dir / "test6_rescored.md").write_text(text, encoding="utf-8")
+    return text
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--logits", type=Path, default=SCRIPT_DIR / "outputs/test6_degradations/test6_image_logits_adjudicated.csv")
+    ap.add_argument("--labels_file", type=Path, default=SCRIPT_DIR / "outputs/labels/labels_v3.csv")
+    ap.add_argument("--out_dir", type=Path, default=SCRIPT_DIR / "outputs/test6_degradations_labels_v3")
+    ap.add_argument("--n_boot", type=int, default=5000)
+    ap.add_argument("--seed", type=int, default=42)
+    args = ap.parse_args()
+    print(score_logits(args.logits, args.labels_file, args.out_dir, args.n_boot, args.seed), end="")
 
 
 if __name__ == "__main__":
