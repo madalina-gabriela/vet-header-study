@@ -1,0 +1,22 @@
+case_id,reviewer_species,confidence,reason
+R01,dog,high,sacred bones
+R02,cat,high,"cranial skeleton, ears"
+R03,dog,medium,sacred bones
+R04,dog,high,cranial skeleton
+R05,cat,low,falanga
+R06,dog,high,spine
+R07,cannot decide,,
+R08,cat,low,"falanga, tail"
+R09,dog,low,"bones, spine"
+R10,cat,high,sacred bones
+R11,cat,high,"sacred bones, tail, falanga"
+R12,cat,high,cranial skeleton
+R13,cat,medium,sacred bones
+R14,dog,high,sacred bones
+R15,dog,low,falanga
+R16,dog,high,cranial skeleton
+R17,cat,high,cranial skeleton
+R18,dog,high,"sacred bones, members"
+R19,dog,medium,sacred bones
+R20,dog,low,"bones, spine"
+R21,cat,medium,sacred bones
