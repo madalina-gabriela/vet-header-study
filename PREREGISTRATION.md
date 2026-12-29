@@ -269,6 +269,10 @@ exploratory.
 1. *Unreviewed animals.* The 7 animals flagged only by adjudicated-label models are read blind
    by the first author, mixed in random order with 14 animals already read. No independent
    reader was available in the revision period.
+
+**Addition to item 1 (before the key was opened).** The reading does not change any label.
+An animal read differently from its folder, or as "cannot decide", stays unresolved until the
+clinical record is available, and is counted as an error in the worst-case scenario.
 2. *Error-rate scenarios.* Best and worst case for both sources on 187 animals, including the
    indeterminate and unreviewed animals and the audit upper limit.
 3. *Calibration.* T = 1 becomes the main analysis. Sensitivity: temperature fitted on
