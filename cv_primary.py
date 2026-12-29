@@ -25,6 +25,14 @@ Folder-label run (Amendment 8, item 9). Use a new output folder. Do not point
         --train_label y_folder \\
         --data_root /content/drive/MyDrive/vet_dataset_anon \\
         --out_dir /content/drive/MyDrive/cv_primary_folder
+
+Animal-weighted training (Amendment 8, item 5). Same labels, folds, seeds, and
+learning rates as the adjudicated runs. A10 stays a cat during training.
+Default output folder: outputs/cv_primary_animal_weight.
+
+    PYTHONHASHSEED=42 python cv_primary.py train --rep 0 --configs M0 M2 \\
+        --image_weight animal \\
+        --data_root /content/drive/MyDrive/vet_dataset_anon
 """
 
 from __future__ import annotations
@@ -239,6 +247,85 @@ def _weights_from_animals(
     }
 
 
+def animal_image_weight(n_images: int) -> float:
+    """Each image of an animal with n images gets weight 1/n."""
+    if n_images < 1:
+        raise SystemExit(f"Animal image count {n_images} is not positive.")
+    return 1.0 / float(n_images)
+
+
+def image_weights_for_meta(
+    meta: Sequence[Dict[str, Any]],
+    animals: Dict[str, Dict[str, Any]],
+) -> List[float]:
+    return [animal_image_weight(int(animals[row["animal_id"]]["n_images"])) for row in meta]
+
+
+def animal_weight_sums(meta: Sequence[Dict[str, Any]], weights: Sequence[float]) -> Dict[str, float]:
+    sums: Dict[str, float] = {}
+    for row, weight in zip(meta, weights):
+        animal_id = str(row["animal_id"])
+        sums[animal_id] = sums.get(animal_id, 0.0) + float(weight)
+    return sums
+
+
+def class_weighted_mean_loss(
+    logits: torch.Tensor,
+    labels: torch.Tensor,
+    class_weights: torch.Tensor,
+    label_smoothing: float,
+) -> torch.Tensor:
+    """Same reduction as the current training criterion: CrossEntropyLoss with class weights."""
+    return nn.CrossEntropyLoss(weight=class_weights, label_smoothing=label_smoothing)(logits, labels)
+
+
+def animal_weighted_batch_loss(
+    logits: torch.Tensor,
+    labels: torch.Tensor,
+    class_weights: torch.Tensor,
+    animal_weights: torch.Tensor,
+    label_smoothing: float,
+) -> torch.Tensor:
+    """Sum of (class weight * animal image weight * per-image loss) / sum of those weights."""
+    per_sample = nn.CrossEntropyLoss(
+        weight=class_weights, label_smoothing=label_smoothing, reduction="none"
+    )(logits, labels)
+    weights = class_weights[labels] * animal_weights
+    return (per_sample * animal_weights).sum() / weights.sum()
+
+
+def train_one_epoch_animal_weight(
+    model: nn.Module,
+    loader: DataLoader,
+    device: torch.device,
+    optimizer: torch.optim.Optimizer,
+    class_weights: torch.Tensor,
+    label_smoothing: float,
+    max_grad_norm: float = 0.0,
+) -> Tuple[float, float]:
+    """Training loop with animal image weights. Validation still uses the unweighted criterion."""
+    model.train()
+    total_loss = 0.0
+    correct = 0
+    n = 0
+    for x, y, animal_w in loader:
+        x = x.to(device)
+        y = y.to(device)
+        animal_w = animal_w.to(device=device, dtype=torch.float32)
+        optimizer.zero_grad(set_to_none=True)
+        logits = model(x)
+        loss = animal_weighted_batch_loss(logits, y, class_weights, animal_w, label_smoothing)
+        loss.backward()
+        if max_grad_norm > 0:
+            torch.nn.utils.clip_grad_norm_(model.parameters(), max_grad_norm)
+        optimizer.step()
+        total_loss += float(loss.detach().cpu().item()) * y.size(0)
+        pred = torch.argmax(logits, dim=1)
+        correct += int((pred == y).sum().detach().cpu().item())
+        n += int(y.size(0))
+    return total_loss / max(1, n), correct / max(1, n)
+
+
 def make_repetition(cohort: Dict[str, Any], rep: int) -> Dict[str, Any]:
     if rep not in DECLARED_REPS:
         raise SystemExit(f"Repetition {rep} is outside the declared set {DECLARED_REPS}.")
@@ -401,11 +488,36 @@ class CvImageDataset(VetDicomDataset):
         return self.cache_dir / f"{digest}.npy"
 
 
-def _loader(samples, image_ids, cache_dir, transform, batch_size, num_workers, shuffle, seed) -> DataLoader:
+class CvWeightedImageDataset(CvImageDataset):
+    """Training-only dataset that also returns the animal image weight."""
+
+    def __init__(
+        self,
+        samples: List[Tuple[Path, int]],
+        image_ids: Sequence[str],
+        cache_dir: Path,
+        transform: Any,
+        sample_weights: Sequence[float],
+    ) -> None:
+        super().__init__(samples, image_ids, cache_dir, transform)
+        if len(sample_weights) != len(samples):
+            raise SystemExit("Sample weights do not match the training images.")
+        self._sample_weights = [float(w) for w in sample_weights]
+
+    def __getitem__(self, idx: int):
+        image, label = super().__getitem__(idx)
+        return image, label, self._sample_weights[idx]
+
+
+def _loader(samples, image_ids, cache_dir, transform, batch_size, num_workers, shuffle, seed, sample_weights=None) -> DataLoader:
     generator = torch.Generator()
     generator.manual_seed(seed)
+    if sample_weights is None:
+        dataset: Any = CvImageDataset(samples, image_ids, cache_dir, transform)
+    else:
+        dataset = CvWeightedImageDataset(samples, image_ids, cache_dir, transform, sample_weights)
     return DataLoader(
-        CvImageDataset(samples, image_ids, cache_dir, transform),
+        dataset,
         batch_size=batch_size,
         shuffle=shuffle,
         num_workers=num_workers,
@@ -460,6 +572,12 @@ def train_one_fold(
                 f"{done} was trained on {previous_label}, not {args.train_label}. "
                 "Refusing to skip or overwrite it. Use a new output folder."
             )
+        previous_weight = previous.get("image_weight", "none")
+        if previous_weight != args.image_weight:
+            raise SystemExit(
+                f"{done} used image_weight {previous_weight}, not {args.image_weight}. "
+                "Refusing to skip or overwrite it. Use a new output folder."
+            )
         print(f"{config} rep {args.rep} fold {fold['fold']}: already done, skipping", flush=True)
         return
     fold_dir.mkdir(parents=True, exist_ok=True)
@@ -486,12 +604,20 @@ def train_one_fold(
     )
     cache = Path(args.cache_dir)
     label_key = args.train_label
-    train_s, train_ids, _ = _expand(fold["internal_train"], animals, data_root, "internal_train", label_key)
+    train_s, train_ids, train_meta = _expand(fold["internal_train"], animals, data_root, "internal_train", label_key)
     val_s, val_ids, _ = _expand(fold["internal_val"], animals, data_root, "internal_val", label_key)
     held_s, held_ids, held_meta = _expand(fold["held_out"], animals, data_root, "held_out", label_key)
     if any(y != meta[label_key] for (_, y), meta in zip(held_s, held_meta)):
         raise SystemExit(f"Held-out sample label is not {label_key}.")
-    train_loader = _loader(train_s, train_ids, cache, train_t, args.batch_size, args.num_workers, True, seed)
+    train_weights = None
+    if args.image_weight == "animal":
+        train_weights = image_weights_for_meta(train_meta, animals)
+        sums = animal_weight_sums(train_meta, train_weights)
+        if any(abs(total - 1.0) > 1e-12 for total in sums.values()):
+            raise SystemExit("Animal image weights do not sum to 1 for every training animal.")
+    train_loader = _loader(
+        train_s, train_ids, cache, train_t, args.batch_size, args.num_workers, True, seed, train_weights
+    )
     val_loader = _loader(val_s, val_ids, cache, eval_t, args.batch_size, args.num_workers, False, seed)
 
     # Frozen fold weights are the adjudicated ones. Recompute from the training label
@@ -532,14 +658,26 @@ def train_one_fold(
                 filter(lambda p: p.requires_grad, model.parameters()), lr=lr, weight_decay=args.weight_decay
             )
         # train_one_epoch calls model.train(), including frozen batch-norm layers.
-        tr_loss, tr_acc = train_one_epoch(
-            model,
-            train_loader,
-            device,
-            optimizer,
-            criterion,
-            max_grad_norm=args.max_grad_norm if phase == "finetune" else 0.0,
-        )
+        # Animal image weights apply only here. Validation uses criterion unchanged.
+        if args.image_weight == "animal":
+            tr_loss, tr_acc = train_one_epoch_animal_weight(
+                model,
+                train_loader,
+                device,
+                optimizer,
+                class_weights,
+                args.label_smoothing,
+                max_grad_norm=args.max_grad_norm if phase == "finetune" else 0.0,
+            )
+        else:
+            tr_loss, tr_acc = train_one_epoch(
+                model,
+                train_loader,
+                device,
+                optimizer,
+                criterion,
+                max_grad_norm=args.max_grad_norm if phase == "finetune" else 0.0,
+            )
         va_loss, va_acc, va_f1 = evaluate_loader(model, val_loader, device, criterion)
         history.append(
             {
@@ -616,6 +754,7 @@ def train_one_fold(
         "seed": seed,
         "epochs_ran": history[-1]["epoch"],
         "train_label": label_key,
+        "image_weight": args.image_weight,
         "class_weights": weights_info,
         "history": history,
         "inference": "mean of image and horizontal-flip softmax; animal score is mean p_cat; threshold 0.5",
@@ -723,6 +862,44 @@ def _refuse_adjudicated_output(out: Path) -> None:
             )
 
 
+def _refuse_animal_weight_output(out: Path) -> None:
+    """Animal-weighted training must land in a new folder."""
+    if "cv_primary" in out.parts or "cv_primary_folder" in out.parts:
+        raise SystemExit(
+            f"Animal-weighted training must not write into {out}. "
+            "Use a new folder, for example cv_primary_animal_weight."
+        )
+    if not out.exists():
+        return
+    for run_path in sorted(out.glob("rep*/**/run.json")):
+        previous = json.loads(run_path.read_text(encoding="utf-8"))
+        previous_weight = previous.get("image_weight", "none")
+        if previous_weight != "animal":
+            raise SystemExit(
+                f"{run_path} used image_weight {previous_weight}. "
+                "Refusing to reuse that folder. Use a new output folder."
+            )
+        previous_label = previous.get("train_label", "y_adjudicated")
+        if previous_label != "y_adjudicated":
+            raise SystemExit(
+                f"{run_path} was trained on {previous_label}. "
+                "Refusing to reuse that folder. Use a new output folder."
+            )
+    for pred_path in sorted(out.glob("rep*/*/predictions_images.csv")):
+        marker = pred_path.parent / "fold_0" / "run.json"
+        if not marker.is_file():
+            raise SystemExit(
+                f"{pred_path} is an existing assembled run without an animal-weight record. "
+                "Refusing to reuse that folder. Use a new output folder."
+            )
+        previous = json.loads(marker.read_text(encoding="utf-8"))
+        if previous.get("image_weight") != "animal":
+            raise SystemExit(
+                f"{pred_path} is not an animal-weight run. "
+                "Refusing to reuse that folder. Use a new output folder."
+            )
+
+
 def train_command(args: argparse.Namespace) -> None:
     if args.rep not in DECLARED_REPS:
         raise SystemExit(
@@ -734,14 +911,23 @@ def train_command(args: argparse.Namespace) -> None:
             raise SystemExit(f"Refusing {config}. This entry point trains only M0, M1, and M2.")
     if args.train_label not in ("y_adjudicated", "y_folder"):
         raise SystemExit(f"Unknown training label {args.train_label!r}.")
+    if args.image_weight not in ("none", "animal"):
+        raise SystemExit(f"Unknown image weight {args.image_weight!r}.")
+    if args.image_weight == "animal" and args.train_label != "y_adjudicated":
+        raise SystemExit("Animal image weights are defined for the adjudicated training label only.")
     if args.out_dir is None:
-        folder = "cv_primary" if args.train_label == "y_adjudicated" else "cv_primary_folder"
+        if args.image_weight == "animal":
+            folder = "cv_primary_animal_weight"
+        else:
+            folder = "cv_primary" if args.train_label == "y_adjudicated" else "cv_primary_folder"
         args.out_dir = SCRIPT_DIR / "outputs" / folder
     out = Path(args.out_dir).resolve()
     if "test_comparison" in out.parts:
         raise SystemExit("Refusing to write inside test_comparison.")
     if args.train_label == "y_folder":
         _refuse_adjudicated_output(out)
+    if args.image_weight == "animal":
+        _refuse_animal_weight_output(out)
     folds_path = Path(args.folds_dir) / f"folds_rep{args.rep}.json"
     payload = load_folds(folds_path, args.rep)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -754,6 +940,7 @@ def train_command(args: argparse.Namespace) -> None:
     )
     print(
         f"Training label: {args.train_label}. "
+        f"Image weight: {args.image_weight}. "
         "Folds stay the assignment stored in the fold file. "
         "Class weights and internal-validation macro-F1 use the training label.",
         flush=True,
@@ -811,10 +998,23 @@ def build_parser() -> argparse.ArgumentParser:
         help="Loss, class weights, and internal-validation label. Folds are not redrawn.",
     )
     train.add_argument(
+        "--image_weight",
+        choices=("none", "animal"),
+        default="none",
+        help=(
+            "none keeps the current per-image loss. animal weights each training image by "
+            "1 / n_images of its animal, times the class weight. Validation is unchanged."
+        ),
+    )
+    train.add_argument(
         "--out_dir",
         type=Path,
         default=None,
-        help="Default: outputs/cv_primary for y_adjudicated, outputs/cv_primary_folder for y_folder. Folder-label training refuses the adjudicated cv_primary folder, including a copy on Drive.",
+        help=(
+            "Default: outputs/cv_primary for y_adjudicated, outputs/cv_primary_folder for y_folder, "
+            "outputs/cv_primary_animal_weight for --image_weight animal. "
+            "Folder-label and animal-weight training refuse the adjudicated cv_primary folder, including a copy on Drive."
+        ),
     )
     train.add_argument("--cache_dir", type=Path, default=Path("/content/cv_dicom_cache") if Path("/content").is_dir() else SCRIPT_DIR / "cache_dicom_uint8_cv_primary")
     train.add_argument("--img_size", type=int, default=224)
